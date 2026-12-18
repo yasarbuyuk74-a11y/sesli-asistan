@@ -21,7 +21,6 @@
       justify-content: space-between;
       align-items: center;
     }
-
     .top-bar {
       width: 100%;
       padding: 16px 20px;
@@ -54,7 +53,6 @@
       border-radius: 10px;
       cursor: pointer;
     }
-
     .face-container {
       flex: 1;
       display: flex;
@@ -79,7 +77,6 @@
       box-shadow: 0 0 28px rgba(0, 229, 255, 0.55);
       transition: all 0.25s ease;
     }
-
     body.state-idle .eye { animation: blink 4.5s infinite; }
     body.state-listening .eye {
       height: 104px;
@@ -100,15 +97,10 @@
       background: #00e5ff;
       animation: talk 0.3s infinite alternate;
     }
-
-    @keyframes blink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.08); }
-    }
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
     @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
     @keyframes scan { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
     @keyframes talk { from { transform: scaleY(0.85); } to { transform: scaleY(1.1); } }
-
     .subtitle {
       max-width: 88%;
       text-align: center;
@@ -118,7 +110,6 @@
       min-height: 48px;
       padding: 0 12px;
     }
-
     .controls {
       width: 100%;
       padding: 20px 24px 36px;
@@ -147,7 +138,6 @@
       color: #ff5252;
       box-shadow: 0 0 25px rgba(255, 82, 82, 0.45);
     }
-
     .modal {
       position: fixed;
       inset: 0;
@@ -156,3 +146,260 @@
       justify-content: center;
       align-items: center;
       padding: 20px;
+      z-index: 10;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: #0d1526;
+      border: 1px solid #1e3a5f;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-card h3 { color: #00e5ff; font-size: 16px; }
+    .modal-card label { font-size: 12px; color: #90caf9; }
+    .modal-card input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #264166;
+      background: #060b14;
+      color: #fff;
+      font-size: 14px;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .btn-save {
+      flex: 1; padding: 10px; border: none; border-radius: 8px;
+      background: #00e5ff; color: #000; font-weight: 600; cursor: pointer;
+    }
+    .btn-cancel {
+      flex: 1; padding: 10px; border: 1px solid #37474f; border-radius: 8px;
+      background: transparent; color: #cfd8dc; cursor: pointer;
+    }
+  </style>
+</head>
+<body class="state-idle">
+
+  <div class="top-bar">
+    <div class="status-badge">
+      <span class="dot" id="connDot"></span>
+      <span id="stateText">Hazır</span>
+    </div>
+    <button class="settings-btn" id="openSettings">API Ayarı</button>
+  </div>
+
+  <div class="face-container">
+    <div class="eyes">
+      <div class="eye"></div>
+      <div class="eye"></div>
+    </div>
+    <div class="subtitle" id="subtitle">Sürekli sohbeti başlatmak için mikrofona bir kez dokunun.</div>
+  </div>
+
+  <div class="controls">
+    <button class="mic-btn" id="micBtn" title="Sohbeti Başlat / Durdur">🎤</button>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <h3>Gemini API Ayarı</h3>
+      <div>
+        <label>Gemini API Anahtarı (AIza...)</label>
+        <input id="apiKeyInput" type="password" placeholder="API anahtarınızı buraya yapıştırın" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeSettings">İptal</button>
+        <button class="btn-save" id="saveSettings">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const stateText = document.getElementById('stateText');
+    const subtitle = document.getElementById('subtitle');
+    const micBtn = document.getElementById('micBtn');
+    const connDot = document.getElementById('connDot');
+
+    let apiKey = localStorage.getItem('gemini_api_key') || '';
+    let currentState = 'idle';
+    let isConversationActive = false;
+    let chatHistory = [];
+    let selectedVoice = null;
+
+    function loadBestTurkishVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      selectedVoice =
+        voices.find(v => v.lang.toLowerCase().includes('tr') && v.name.includes('Google')) ||
+        voices.find(v => v.lang.toLowerCase().includes('tr') && v.name.includes('Emel')) ||
+        voices.find(v => v.lang.toLowerCase().includes('tr')) ||
+        null;
+    }
+    window.speechSynthesis.onvoiceschanged = loadBestTurkishVoice;
+    loadBestTurkishVoice();
+
+    function updateStatusDot() {
+      if (apiKey) {
+        connDot.classList.add('online');
+        stateText.textContent = 'Hazır';
+      } else {
+        connDot.classList.remove('online');
+        stateText.textContent = 'API Anahtarı Gerekli';
+      }
+    }
+
+    function setState(newState, label) {
+      currentState = newState;
+      body.className = 'state-' + newState;
+      stateText.textContent = label;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'tr-TR';
+      recognition.interimResults = false;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        setState('listening', 'Dinliyor...');
+        subtitle.textContent = 'Sizi dinliyorum...';
+      };
+
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript.trim();
+        if (transcript) sendToGemini(transcript);
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === 'not-allowed') {
+          stopConversation();
+          subtitle.textContent = 'Mikrofon izni reddedildi.';
+        }
+      };
+
+      recognition.onend = () => {
+        if (isConversationActive && currentState === 'listening') {
+          setTimeout(() => {
+            if (isConversationActive && currentState === 'listening') startListening();
+          }, 250);
+        }
+      };
+    }
+
+    function startListening() {
+      if (!isConversationActive || !recognition) return;
+      try { recognition.start(); } catch (e) {}
+    }
+
+    function stopConversation() {
+      isConversationActive = false;
+      micBtn.classList.remove('active');
+      micBtn.textContent = '🎤';
+      window.speechSynthesis.cancel();
+      if (recognition) { try { recognition.abort(); } catch (e) {} }
+      setState('idle', 'Sohbet Kapalı');
+      subtitle.textContent = 'Sürekli sohbeti başlatmak için mikrofona dokunun.';
+    }
+
+    function speakResponse(text) {
+      subtitle.textContent = text;
+      setState('speaking', 'Konuşuyor...');
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'tr-TR';
+      utter.rate = 1.08;
+      utter.pitch = 1.0;
+      if (selectedVoice) utter.voice = selectedVoice;
+
+      utter.onend = () => {
+        if (isConversationActive) setTimeout(startListening, 250);
+        else setState('idle', 'Hazır');
+      };
+
+      utter.onerror = () => {
+        if (isConversationActive) setTimeout(startListening, 300);
+        else setState('idle', 'Hazır');
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function sendToGemini(userText) {
+      subtitle.textContent = `"${userText}"`;
+      setState('thinking', 'Düşünüyor...');
+
+      chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+      if (chatHistory.length > 10) chatHistory.shift();
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: 'Sen sıcakkanlı, akıcı ve doğal konuşan bir Türkçe sesli asistansın. Cevapların sesli okunacağı için kısa, sohbet tadında cevaplar ver; kesinlikle yıldız, madde işareti veya markdown kullanma.' }]
+            },
+            contents: chatHistory
+          })
+        });
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Anlayamadım, tekrar eder misin?';
+        chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+
+        if (isConversationActive) speakResponse(reply);
+      } catch (err) {
+        setState('idle', 'Hata');
+        subtitle.textContent = 'Hata: ' + err.message;
+        stopConversation();
+      }
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) {
+        subtitle.textContent = 'Tarayıcı ses tanımayı desteklemiyor (Chrome kullanın).';
+        return;
+      }
+      if (!apiKey) {
+        document.getElementById('settingsModal').classList.add('open');
+        return;
+      }
+      if (isConversationActive) stopConversation();
+      else {
+        isConversationActive = true;
+        micBtn.classList.add('active');
+        micBtn.textContent = '⏹';
+        startListening();
+      }
+    });
+
+    const modal = document.getElementById('settingsModal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+
+    document.getElementById('openSettings').onclick = () => {
+      apiKeyInput.value = apiKey;
+      modal.classList.add('open');
+    };
+    document.getElementById('closeSettings').onclick = () => modal.classList.remove('open');
+    document.getElementById('saveSettings').onclick = () => {
+      apiKey = apiKeyInput.value.trim();
+      localStorage.setItem('gemini_api_key', apiKey);
+      modal.classList.remove('open');
+      updateStatusDot();
+    };
+
+    updateStatusDot();
+  </script>
+</body>
+</html>
