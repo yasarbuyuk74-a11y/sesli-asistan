@@ -32,7 +32,6 @@ body.e-sleeping .clock-row{opacity:.85;color:rgba(178,235,242,.75)}
 body.s-listen .aura-ring{animation:listenWave 1.8s cubic-bezier(.15,.7,.35,1) infinite}
 .aura-ring.r2{animation-delay:.9s !important}
 
-/* Parçacıklar */
 .particles{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .particles span{position:absolute;opacity:0;font-size:16px;font-weight:700;left:50%;top:48%}
 .particles span:nth-child(1){margin-left:-120px;margin-top:-40px;animation-delay:0s}
@@ -51,7 +50,6 @@ body.e-happy .particles span,body.e-joyful .particles span,body.e-excited .parti
 body.e-cry .particles span::before,body.weather-rain.s-idle.e-normal .particles span::before{content:'💧';font-size:12px}
 body.e-cry .particles span,body.weather-rain.s-idle.e-normal .particles span{animation:pRain 1.8s linear infinite}
 
-/* Gözler, Takip, Yanak Kızarması & Lazer Tarama */
 .eyes{position:relative;z-index:2;display:flex;gap:clamp(44px,10vw,90px);align-items:center;justify-content:center;height:clamp(120px,35vh,185px);--gx:0px;--gy:0px;--px:0px;--py:0px;--tx:0px;--ty:0px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .eye-wrap{--oy:0px;transform:translate(calc(var(--gx) + var(--px) + var(--tx)),calc(var(--gy) + var(--py) + var(--ty) + var(--oy))) scaleY(var(--wink,1));transition:transform .28s cubic-bezier(.22,1,.36,1)}
 .eye{position:relative;width:clamp(88px,20vw,145px);height:clamp(105px,28vh,165px);background:#00e5ff;border-radius:28px;transition:all .3s cubic-bezier(.4,0,.2,1);overflow:hidden;box-shadow:0 0 28px var(--glow),inset 0 -10px 22px rgba(0,0,0,.22)}
@@ -62,22 +60,18 @@ body.e-cry .particles span,body.weather-rain.s-idle.e-normal .particles span{ani
 .fx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,7vw,54px);font-weight:800;color:rgba(255,255,255,.8);opacity:0;pointer-events:none;z-index:1;transition:opacity .25s ease}
 .fx::before{content:''}
 
-/* Lazer Tarama Çizgisi */
 .scanline{position:absolute;left:0;right:0;height:4px;background:rgba(255,255,255,.75);box-shadow:0 0 12px #fff;opacity:0;pointer-events:none;z-index:2}
 body.s-think .scanline,body.cam-look .scanline{opacity:1;animation:laserSweep .9s ease-in-out infinite alternate}
 
-/* Yanak Kızarması */
 .blush{position:absolute;bottom:4px;width:44px;height:18px;border-radius:50%;background:#ff4081;filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .4s ease;z-index:1}
 .blush.l{left:-10px}.blush.r{right:-10px}
 body.e-love .blush,body.e-crush .blush,body.e-shy .blush,body.e-kiss .blush,body.e-caring .blush,body.e-grateful .blush,body.e-awkward .blush{opacity:.65}
 
-/* Oyun Görsel Katmanı (Taş-Kağıt-Makas, Zar, Yazı-Tura) */
 body.rps-show .glint{opacity:0}
 body.rps-show .fx{opacity:1 !important;font-size:clamp(38px,8vw,60px);animation:surprisedPop .35s ease}
 body.rps-show.rps-txt .fx{font-size:clamp(19px,4.5vw,30px) !important;letter-spacing:1px}
 body.rps-show .fx::before{content:attr(data-rps) !important}
 
-/* Kamera Vizörü & Flaş */
 .viewfinder{position:absolute;inset:24px;pointer-events:none;opacity:0;transform:scale(1.08);transition:all .28s ease;z-index:4}
 .viewfinder.on{opacity:1;transform:scale(1)}
 .viewfinder span{position:absolute;width:28px;height:28px;border:3px solid #00e5ff}
@@ -91,7 +85,6 @@ body.rps-show .fx::before{content:attr(data-rps) !important}
 .timer-pill{position:relative;z-index:2;display:none;align-items:center;gap:8px;padding:4px 12px;border-radius:16px;background:rgba(255,171,0,.12);border:1px solid rgba(255,171,0,.45);color:#ffd54f;font-size:13px;font-weight:700;cursor:pointer}
 .timer-pill.on{display:flex}
 
-/* Durum animasyonları */
 body.s-idle .eyes{animation:floatIdle 4.2s ease-in-out infinite}
 body.s-idle .eye{animation:blink 4.5s infinite}
 body.s-listen{--glow:rgba(0,230,118,.48);--aura:#00e676}
@@ -110,94 +103,77 @@ body.e-happy{--glow:rgba(0,229,255,.5);--aura:#00e5ff}
 body.e-happy .eyes{animation:happyBounce .68s cubic-bezier(.34,1.56,.64,1) infinite alternate}
 body.e-happy .eye{background:#00e5ff;height:clamp(90px,24vh,140px);border-radius:50% 50% 24px 24px}
 body.e-happy .eye::after{bottom:-18%;border-radius:50% 50% 0 0}
-
 body.e-joyful{--glow:rgba(0,255,213,.55);--aura:#00ffd5}
 body.e-joyful .eyes{animation:happyBounce .42s cubic-bezier(.34,1.56,.64,1) infinite alternate}
 body.e-joyful .eye{background:#00ffd5;height:clamp(95px,25vh,145px);border-radius:50% 50% 26px 26px}
 body.e-joyful .eye::after{bottom:-24%;border-radius:50% 50% 0 0}
-
 body.e-laugh{--glow:rgba(29,233,182,.55);--aura:#1de9b6}
 body.e-laugh .eyes{animation:laughShake .22s ease-in-out infinite alternate}
 body.e-laugh .eye{background:#1de9b6;height:clamp(65px,17vh,100px);border-radius:60px 60px 14px 14px}
 body.e-laugh .eye::after{bottom:-6%;border-radius:55% 55% 0 0}
-
 body.e-smile{--glow:rgba(77,208,225,.42);--aura:#4dd0e1}
 body.e-smile .eyes{animation:floatIdle 3s ease-in-out infinite}
 body.e-smile .eye{background:#4dd0e1;height:clamp(96px,25vh,146px);border-radius:36px}
 body.e-smile .eye::after{bottom:-30%;border-radius:50% 50% 0 0}
-
 body.e-excited{--glow:rgba(255,234,0,.55);--aura:#ffea00}
 body.e-excited .eyes{animation:angryShake .24s linear infinite}
 body.e-excited .eye{background:#ffea00;width:clamp(98px,21vw,155px);height:clamp(115px,30vh,175px);border-radius:42px}
-
 body.e-starry{--glow:rgba(255,215,64,.6);--aura:#ffd740}
 body.e-starry .eyes{animation:happyBounce .8s ease-in-out infinite alternate}
 body.e-starry .eye{background:#ffd740;border-radius:50%;width:clamp(100px,22vw,155px);height:clamp(100px,22vw,155px)}
 body.e-starry .fx{opacity:1;animation:spinSlow 3s linear infinite;color:rgba(255,255,255,.82)}
 body.e-starry .fx::before{content:'★'}
-
 body.e-proud{--glow:rgba(0,176,255,.48);--aura:#00b0ff}
 body.e-proud .eyes{animation:proudPose 2s ease-in-out infinite alternate}
 body.e-proud .eye{background:#00b0ff;height:clamp(80px,21vh,122px);border-radius:45px 45px 18px 18px}
 body.e-proud .eye::after{bottom:-24%;border-radius:50% 50% 0 0}
-
 body.e-relieved{--glow:rgba(100,255,218,.4);--aura:#64ffda}
 body.e-relieved .eyes{animation:floatIdle 3.8s ease-in-out infinite}
 body.e-relieved .eye{background:#64ffda;height:clamp(74px,19vh,114px);border-radius:40px}
 body.e-relieved .eye::before{top:-22%;border-radius:0 0 50% 50%}
-
 body.e-party{--glow:rgba(255,64,129,.55);--aura:#ff4081}
 body.e-party .eyes{animation:partyHue 1.4s linear infinite,happyBounce .45s ease-in-out infinite alternate}
 body.e-party .eye{background:#ff4081;height:clamp(95px,25vh,145px);border-radius:50% 50% 24px 24px}
 body.e-party .eye::after{bottom:-20%;border-radius:50% 50% 0 0}
-
 body.e-love{--glow:rgba(255,64,129,.52);--aura:#ff4081}
 body.e-love .eyes{animation:loveSway 1.7s ease-in-out infinite alternate}
 body.e-love .eye{background:#ff4081;height:clamp(95px,25vh,145px);border-radius:50% 50% 20px 20px}
 body.e-love .eye::after{bottom:-22%;border-radius:50% 50% 0 0}
 body.e-love .fx{opacity:1;animation:heartBeat .9s ease-in-out infinite}
 body.e-love .fx::before{content:'♥'}
-
 body.e-crush{--glow:rgba(255,23,68,.55);--aura:#ff1744}
 body.e-crush .eyes{animation:loveSway 1.2s ease-in-out infinite alternate}
 body.e-crush .eye{background:#ff1744;width:clamp(100px,22vw,155px);height:clamp(112px,29vh,170px);border-radius:50%}
 body.e-crush .fx{opacity:1;animation:heartBeat .55s ease-in-out infinite;font-size:clamp(38px,8vw,64px)}
 body.e-crush .fx::before{content:'♥'}
-
 body.e-caring{--glow:rgba(255,138,128,.45);--aura:#ff8a80}
 body.e-caring .eyes{animation:floatIdle 3.2s ease-in-out infinite}
 body.e-caring .eye{background:#ff8a80;height:clamp(92px,24vh,138px);border-radius:36px}
 body.e-caring .eye.l::before{top:-28%;transform:rotate(-10deg)}
 body.e-caring .eye.r::before{top:-28%;transform:rotate(10deg)}
-
 body.e-shy{--glow:rgba(244,143,177,.5);--aura:#f48fb1}
 body.e-shy .eyes{animation:shyLook 2.4s ease-in-out infinite alternate}
 body.e-shy .eye{background:#f48fb1;height:clamp(84px,22vh,126px);border-radius:32px}
 body.e-shy .eye::before{top:-26%}
-
 body.e-grateful{--glow:rgba(255,171,145,.48);--aura:#ffab91}
 body.e-grateful .eyes{animation:loveSway 2s ease-in-out infinite alternate}
 body.e-grateful .eye{background:#ffab91;height:clamp(86px,23vh,130px);border-radius:50% 50% 22px 22px}
 body.e-grateful .eye::after{bottom:-20%;border-radius:50% 50% 0 0}
-
 body.e-playful{--glow:rgba(0,229,255,.5);--aura:#00e5ff}
 body.e-playful .eyes{animation:thinkTilt 1.5s ease-in-out infinite alternate}
 body.e-playful .eye.l{background:#00e5ff;height:clamp(105px,28vh,160px);border-radius:38px}
 body.e-playful .eye.r{background:#00e5ff;height:clamp(22px,6vh,34px);border-radius:20px}
-
 body.e-kiss{--glow:rgba(255,64,129,.52);--aura:#ff4081}
 body.e-kiss .eyes{animation:loveSway 1.4s ease-in-out infinite alternate}
 body.e-kiss .eye.l{background:#ff4081;height:clamp(20px,5vh,30px);border-radius:20px}
 body.e-kiss .eye.r{background:#ff4081;height:clamp(102px,26vh,152px);border-radius:50%}
 body.e-kiss .eye.r .fx{opacity:1;animation:heartBeat .75s ease-in-out infinite}
 body.e-kiss .eye.r .fx::before{content:'♥'}
-
 body.e-sad{--glow:rgba(66,165,245,.38);--aura:#42a5f5}
 body.e-sad .eyes{animation:sadDroop 2.2s ease-in-out infinite alternate}
 body.e-sad .eye{background:#42a5f5;height:clamp(85px,22vh,130px)}
 body.e-sad .eye.l::before{top:-18%;transform:rotate(-16deg)}
 body.e-sad .eye.r::before{top:-18%;transform:rotate(16deg)}
-
 body.e-cry{--glow:rgba(41,182,246,.45);--aura:#29b6f6}
 body.e-cry .eyes{animation:angryShake .35s linear infinite}
 body.e-cry .eye{background:#29b6f6;height:clamp(68px,18vh,105px);border-radius:26px}
@@ -205,74 +181,61 @@ body.e-cry .eye.l::before{top:-14%;transform:rotate(-18deg)}
 body.e-cry .eye.r::before{top:-14%;transform:rotate(18deg)}
 body.e-cry .fx{opacity:1;align-items:flex-end;padding-bottom:6px;font-size:clamp(18px,4vw,28px);animation:tearDrop 1s ease-in infinite}
 body.e-cry .fx::before{content:'💧'}
-
 body.e-hurt{--glow:rgba(121,134,203,.38);--aura:#7986cb}
 body.e-hurt .eyes{animation:sadDroop 2.4s ease-in-out infinite alternate}
 body.e-hurt .eye{background:#7986cb;height:clamp(76px,20vh,118px)}
 body.e-hurt .eye.l::before{top:-15%;transform:rotate(-20deg)}
 body.e-hurt .eye.r::before{top:-22%;transform:rotate(12deg)}
-
 body.e-lonely{--glow:rgba(92,107,192,.32);--aura:#5c6bc0}
 body.e-lonely .eyes{animation:sadDroop 3s ease-in-out infinite alternate}
 body.e-lonely .eye{background:#5c6bc0;width:clamp(72px,16vw,118px);height:clamp(80px,20vh,120px);opacity:.85}
 body.e-lonely .eye.l::before{top:-24%;transform:rotate(-12deg)}
 body.e-lonely .eye.r::before{top:-24%;transform:rotate(12deg)}
-
 body.e-disappointed{--glow:rgba(120,144,156,.35);--aura:#78909c}
 body.e-disappointed .eyes{animation:sadDroop 2.8s ease-in-out infinite alternate}
 body.e-disappointed .eye{background:#78909c;height:clamp(72px,19vh,112px);border-radius:20px}
 body.e-disappointed .eye::before{top:-12%}
-
 body.e-worried{--glow:rgba(79,195,247,.42);--aura:#4fc3f7}
 body.e-worried .eyes{animation:angryShake .45s linear infinite}
 body.e-worried .eye{background:#4fc3f7;height:clamp(95px,24vh,142px);border-radius:36px}
 body.e-worried .eye.l::before{top:-22%;transform:rotate(-20deg)}
 body.e-worried .eye.r::before{top:-22%;transform:rotate(20deg)}
-
 body.e-scared{--glow:rgba(179,229,252,.5);--aura:#b3e5fc}
 body.e-scared .eyes{animation:angryShake .16s linear infinite}
 body.e-scared .eye{background:#b3e5fc;width:clamp(68px,15vw,108px);height:clamp(96px,25vh,144px);border-radius:50%}
-
 body.e-panic{--glow:rgba(255,110,64,.52);--aura:#ff6e40}
 body.e-panic .eyes{animation:angryShake .14s linear infinite}
 body.e-panic .eye.l{background:#ff6e40;width:clamp(106px,22vw,160px);height:clamp(118px,31vh,176px);border-radius:50%}
 body.e-panic .eye.r{background:#ff6e40;width:clamp(74px,16vw,116px);height:clamp(84px,22vh,126px);border-radius:50%}
-
 body.e-angry{--glow:rgba(255,61,0,.52);--aura:#ff3d00}
 body.e-angry .eyes{animation:angryShake .2s linear infinite}
 body.e-angry .eye{background:#ff3d00;height:clamp(85px,22vh,130px)}
 body.e-angry .eye.l::before{top:-12%;transform:rotate(18deg)}
 body.e-angry .eye.r::before{top:-12%;transform:rotate(-18deg)}
-
 body.e-furious{--glow:rgba(213,0,0,.62);--aura:#d50000}
 body.e-furious .eyes{animation:angryShake .12s linear infinite}
 body.e-furious .eye{background:#d50000;height:clamp(58px,15vh,92px);border-radius:16px}
 body.e-furious .eye.l::before{top:-8%;transform:rotate(24deg)}
 body.e-furious .eye.r::before{top:-8%;transform:rotate(-24deg)}
-
 body.e-annoyed{--glow:rgba(255,112,67,.42);--aura:#ff7043}
 body.e-annoyed .eyes{animation:thinkTilt 2s ease-in-out infinite alternate}
 body.e-annoyed .eye{background:#ff7043;height:clamp(68px,18vh,106px);border-radius:18px}
 body.e-annoyed .eye::before{top:-10%}
-
 body.e-jealous{--glow:rgba(174,234,0,.42);--aura:#aeea00}
 body.e-jealous .eyes{animation:shyLook 1.8s ease-in-out infinite alternate}
 body.e-jealous .eye{background:#aeea00;height:clamp(68px,18vh,106px);border-radius:20px}
 body.e-jealous .eye.l::before{top:-14%;transform:rotate(14deg)}
 body.e-jealous .eye.r::before{top:-14%;transform:rotate(-14deg)}
-
 body.e-stubborn{--glow:rgba(255,87,34,.45);--aura:#ff5722}
 body.e-stubborn .eye{background:#ff5722;height:clamp(82px,21vh,124px);border-radius:12px}
 body.e-stubborn .eye.l::before{top:-18%;transform:rotate(10deg)}
 body.e-stubborn .eye.r::before{top:-18%;transform:rotate(-10deg)}
-
 body.e-grumpy{--glow:rgba(255,138,101,.44);--aura:#ff8a65}
 body.e-grumpy .eyes{animation:thinkTilt 1.8s ease-in-out infinite alternate}
 body.e-grumpy .eye.l{background:#ff8a65;height:clamp(88px,23vh,132px);border-radius:22px}
 body.e-grumpy .eye.l::before{top:-22%;transform:rotate(16deg)}
 body.e-grumpy .eye.r{background:#ff8a65;height:clamp(62px,16vh,96px);border-radius:18px}
 body.e-grumpy .eye.r::before{top:-12%;transform:rotate(-12deg)}
-
 body.e-rage{--glow:rgba(255,23,68,.65);--aura:#ff1744}
 body.e-rage .eyes{animation:angryShake .1s linear infinite}
 body.e-rage .eye{background:#ff1744;height:clamp(76px,20vh,118px);border-radius:18px}
@@ -280,20 +243,16 @@ body.e-rage .eye.l::before{top:-10%;transform:rotate(22deg)}
 body.e-rage .eye.r::before{top:-10%;transform:rotate(-22deg)}
 body.e-rage .fx{opacity:1;animation:popFast .35s ease infinite alternate;color:rgba(255,255,255,.78)}
 body.e-rage .fx::before{content:'⚡'}
-
 body.e-surprised{--glow:rgba(128,245,255,.55);--aura:#80f5ff}
 body.e-surprised .eyes{animation:surprisedPop .45s cubic-bezier(.22,1.6,.36,1)}
 body.e-surprised .eye{background:#80f5ff;width:clamp(105px,22vw,160px);height:clamp(115px,30vh,175px);border-radius:50%}
-
 body.e-shocked{--glow:rgba(224,247,250,.65);--aura:#e0f7fa}
 body.e-shocked .eyes{animation:surprisedPop .35s cubic-bezier(.22,1.6,.36,1)}
 body.e-shocked .eye{background:#e0f7fa;width:clamp(112px,24vw,170px);height:clamp(112px,24vw,170px);border-radius:50%}
-
 body.e-curious{--glow:rgba(64,196,255,.48);--aura:#40c4ff}
 body.e-curious .eyes{animation:thinkTilt 1.6s ease-in-out infinite alternate}
 body.e-curious .eye.l{background:#40c4ff;width:clamp(102px,22vw,155px);height:clamp(115px,30vh,172px);border-radius:50%}
 body.e-curious .eye.r{background:#40c4ff;height:clamp(74px,19vh,112px);border-radius:24px}
-
 body.e-confused{--glow:rgba(179,136,255,.48);--aura:#b388ff}
 body.e-confused .eyes{animation:thinkTilt 1.4s ease-in-out infinite alternate}
 body.e-confused .ew-l{--oy:-8px}
@@ -303,79 +262,63 @@ body.e-confused .eye.l{height:clamp(98px,25vh,148px);border-radius:40px}
 body.e-confused .eye.r{height:clamp(66px,17vh,102px);border-radius:20px}
 body.e-confused .eye.r .fx{opacity:1;animation:popFast .8s ease-in-out infinite alternate}
 body.e-confused .eye.r .fx::before{content:'?'}
-
 body.e-skeptical{--glow:rgba(0,229,255,.42);--aura:#00e5ff}
 body.e-skeptical .eye.l{background:#00e5ff;height:clamp(102px,27vh,156px);border-radius:36px}
 body.e-skeptical .eye.r{background:#00e5ff;height:clamp(34px,9vh,52px);border-radius:16px}
-
 body.e-interested{--glow:rgba(24,255,255,.52);--aura:#18ffff}
 body.e-interested .eyes{animation:listenFocus 1.2s ease-in-out infinite alternate}
 body.e-interested .eye{background:#18ffff;width:clamp(98px,21vw,152px);height:clamp(112px,29vh,172px);border-radius:42px}
-
 body.e-eureka{--glow:rgba(255,255,0,.62);--aura:#ffff00}
 body.e-eureka .eyes{animation:surprisedPop .4s cubic-bezier(.22,1.6,.36,1)}
 body.e-eureka .eye{background:#ffee58;width:clamp(98px,21vw,152px);height:clamp(115px,30vh,172px);border-radius:44px}
 body.e-eureka .fx{opacity:1;animation:popFast .45s ease infinite alternate;color:rgba(255,255,255,.88)}
 body.e-eureka .fx::before{content:'!'}
-
 body.e-thoughtful{--glow:rgba(124,77,255,.42);--aura:#7c4dff}
 body.e-thoughtful .eyes{animation:thinkTilt 2.4s ease-in-out infinite alternate}
 body.e-thoughtful .eye{background:#7c4dff;height:clamp(84px,22vh,128px);border-radius:26px}
 body.e-thoughtful .eye::after{bottom:-32%}
-
 body.e-focused{--glow:rgba(0,184,212,.48);--aura:#00b8d4}
 body.e-focused .eye{background:#00b8d4;height:clamp(48px,12vh,76px);border-radius:16px}
-
 body.e-bored{--glow:rgba(144,164,174,.32);--aura:#90a4ae}
 body.e-bored .eyes{animation:sadDroop 3s ease-in-out infinite alternate}
 body.e-bored .eye{background:#90a4ae;height:clamp(74px,19vh,112px);border-radius:22px}
 body.e-bored .eye::before{top:-4%}
-
 body.e-sleepy{--glow:rgba(149,117,205,.35);--aura:#9575cd}
 body.e-sleepy .eyes{animation:sadDroop 2.6s ease-in-out infinite alternate}
 body.e-sleepy .eye{background:#9575cd;height:clamp(44px,11vh,68px);border-radius:24px}
-
 body.e-sleeping{--glow:rgba(103,58,183,.3);--aura:#673ab7}
 body.e-sleeping .eyes{animation:floatIdle 4.8s ease-in-out infinite}
 body.e-sleeping .eye{background:#7e57c2;height:clamp(14px,3.6vh,22px);border-radius:14px}
 body.e-sleeping .glint{opacity:0}
 body.e-sleeping .fx{opacity:1;font-size:clamp(22px,5vw,34px);animation:zzzFloat 2s ease-in-out infinite}
 body.e-sleeping .fx::before{content:'Z'}
-
 body.e-dizzy{--glow:rgba(224,64,251,.5);--aura:#e040fb}
 body.e-dizzy .eyes{animation:loveSway .6s ease-in-out infinite alternate}
 body.e-dizzy .eye{background:#e040fb;width:clamp(98px,21vw,150px);height:clamp(98px,21vw,150px);border-radius:50%}
 body.e-dizzy .fx{opacity:1;animation:spinFast 1s linear infinite;color:rgba(255,255,255,.82)}
 body.e-dizzy .fx::before{content:'@'}
-
 body.e-ko{--glow:rgba(158,158,158,.35);--aura:#9e9e9e}
 body.e-ko .eyes{animation:sadDroop 2.2s ease-in-out infinite alternate}
 body.e-ko .eye{background:#757575;height:clamp(90px,23vh,136px);border-radius:24px}
 body.e-ko .fx{opacity:1;color:rgba(255,255,255,.88)}
 body.e-ko .fx::before{content:'✕'}
-
 body.e-sick{--glow:rgba(156,204,101,.42);--aura:#9ccc65}
 body.e-sick .eyes{animation:angryShake .5s linear infinite}
 body.e-sick .eye{background:#9ccc65;height:clamp(74px,19vh,112px);border-radius:26px}
 body.e-sick .eye.l::before{top:-16%;transform:rotate(-14deg)}
 body.e-sick .eye.r::before{top:-16%;transform:rotate(14deg)}
-
 body.e-awkward{--glow:rgba(128,203,196,.42);--aura:#80cbc4}
 body.e-awkward .eyes{animation:shyLook 1.5s ease-in-out infinite alternate}
 body.e-awkward .eye{background:#80cbc4;height:clamp(78px,20vh,118px);border-radius:28px}
 body.e-awkward .eye::before{top:-18%}
-
 body.e-cool{--glow:rgba(83,109,254,.5);--aura:#536dfe}
 body.e-cool .eyes{animation:proudPose 2.2s ease-in-out infinite alternate}
 body.e-cool .eye{background:#536dfe;height:clamp(64px,17vh,98px);border-radius:8px 8px 34px 34px}
-
 body.e-mysterious{--glow:rgba(170,0,255,.48);--aura:#aa00ff}
 body.e-mysterious .eyes{animation:floatIdle 3.5s ease-in-out infinite}
 body.e-mysterious .eye{background:#aa00ff;height:clamp(54px,14vh,84px);border-radius:30px 30px 16px 16px}
-
 body.e-robotic{--glow:rgba(0,230,118,.5);--aura:#00e676}
 body.e-robotic .eye{background:repeating-linear-gradient(0deg,#00e676 0px,#00e676 6px,#00a152 6px,#00a152 9px);height:clamp(92px,24vh,140px);border-radius:8px}
-
 body.e-greedy{--glow:rgba(255,193,7,.58);--aura:#ffc107}
 body.e-greedy .eyes{animation:happyBounce .7s ease-in-out infinite alternate}
 body.e-greedy .eye{background:#ffc107;height:clamp(100px,26vh,152px);border-radius:36px}
@@ -394,7 +337,6 @@ body.e-greedy .fx::before{content:'$'}
 @keyframes pFloatUp{0%{transform:translateY(10px) scale(.7);opacity:0}30%{opacity:.85}100%{transform:translateY(-60px) scale(1.15);opacity:0}}
 @keyframes pTwinkle{0%,100%{transform:scale(.4) rotate(0deg);opacity:0}50%{transform:scale(1.15) rotate(90deg);opacity:.9}}
 @keyframes pRain{0%{transform:translateY(-40px);opacity:0}30%{opacity:.75}100%{transform:translateY(75px);opacity:0}}
-
 @keyframes floatIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes listenFocus{from{transform:scale(1) translateY(0)}to{transform:scale(1.03) translateY(-4px)}}
 @keyframes listenWave{0%{transform:scale(.45);opacity:.65}100%{transform:scale(1.45);opacity:0}}
@@ -424,14 +366,15 @@ body.e-greedy .fx::before{content:'$'}
 .mic.on{border-color:rgba(255,82,82,.55);background:rgba(255,82,82,.14);color:#ff5252;animation:micPulse 1.4s ease-out infinite}
 @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(255,82,82,.45)}70%{box-shadow:0 0 0 12px rgba(255,82,82,0)}100%{box-shadow:0 0 0 0 rgba(255,82,82,0)}}
 
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;justify-content:center;align-items:center;padding:20px;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;justify-content:center;align-items:center;padding:18px;z-index:20}
 .modal.open{display:flex}
-.card{background:#0d1526;border:1px solid #1e3a5f;border-radius:16px;padding:20px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+.card{background:#0d1526;border:1px solid #1e3a5f;border-radius:16px;padding:18px;width:100%;max-width:370px;display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow-y:auto}
 .card h3{color:#00e5ff;font-size:15px}.card label{font-size:12px;color:#90caf9}
-.card input{width:100%;padding:10px;border-radius:8px;border:1px solid #264166;background:#060b14;color:#fff;font-size:14px}
-.acts{display:flex;gap:10px}.bsave{flex:1;padding:10px;border:0;border-radius:8px;background:#00e5ff;color:#000;font-weight:600;cursor:pointer}
+.card input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #264166;background:#060b14;color:#fff;font-size:13px}
+.acts{display:flex;gap:10px;margin-top:4px}.bsave{flex:1;padding:10px;border:0;border-radius:8px;background:#00e5ff;color:#000;font-weight:600;cursor:pointer}
 .bcanc{flex:1;padding:10px;border:1px solid #37474f;border-radius:8px;background:transparent;color:#cfd8dc;cursor:pointer}
 .btest{width:100%;padding:9px;border:1px solid rgba(0,230,118,.4);border-radius:8px;background:rgba(0,230,118,.1);color:#00e676;cursor:pointer}
+.btg{width:100%;padding:8px;border:1px solid rgba(41,182,246,.4);border-radius:8px;background:rgba(41,182,246,.1);color:#4fc3f7;cursor:pointer;font-size:12px}
 </style>
 </head>
 <body class="s-idle e-normal">
@@ -465,17 +408,25 @@ body.e-greedy .fx::before{content:'$'}
 <canvas id="camCan" style="display:none"></canvas>
 <div class="modal" id="mod">
   <div class="card">
-    <h3>Gemini API Ayarı</h3>
+    <h3>API & Telegram Ayarı</h3>
     <label>Gemini API Anahtarı (AIza...)</label>
     <input id="keyIn" type="password" placeholder="API anahtarınızı yapıştırın" />
+    <label>Telegram Bot Token (İsteğe Bağlı)</label>
+    <input id="tgTokIn" type="password" placeholder="123456:ABC-DEF..." />
+    <label>Telegram Chat ID veya Rehber (Örn: Ben:12345, Anne:67890)</label>
+    <input id="tgChatIn" type="text" placeholder="Chat ID veya İsim:ID, ..." />
+    <button class="btg" id="findTgBtn">🔍 Son Telegram Mesajından Chat ID Bul</button>
     <button class="btest" id="testBtn">🔊 Telefon Sesini Test Et</button>
     <div class="acts"><button class="bcanc" id="closeSet">İptal</button><button class="bsave" id="saveSet">Kaydet</button></div>
   </div>
 </div>
 <script>
 const $=id=>document.getElementById(id),b=document.body,st=$('st'),sub=$('sub'),mic=$('mic'),dot=$('dot'),mod=$('mod'),keyIn=$('keyIn');
-let key=localStorage.getItem('gemini_api_key')||'',state='idle',emo='normal',live=false,hist=[],ctx=null,wl=null,sTimer=null,dog=null,txt='',sending=false;
+let key=localStorage.getItem('gemini_api_key')||'',tgToken=localStorage.getItem('tg_token')||'',tgChats=localStorage.getItem('tg_chats')||'';
+let state='idle',emo='normal',live=false,hist=[],ctx=null,wl=null,sTimer=null,dog=null,txt='',sending=false;
 let lastAct=Date.now(),tempTimer=null,lastShake=0,lastPet=0,dragX=null,lastTap=0,ptrTimer=null,rpsWait=false,rainMode=false;
+let lastTgId=Number(localStorage.getItem('tg_last_id')||0),tgBusy=false,tgWaitText=false,tgWaitChat='';
+const bootTime=Date.now()-60000;
 window.uRef=null;
 
 const EMOS={
@@ -559,7 +510,7 @@ function startCountdown(secs){
 }
 $('timerPill').onclick=e=>{e.stopPropagation();stopTimerUI();sub.textContent='Sayaç iptal edildi.';};
 
-/* Göz İçi Mini Oyunlar (Taş-Kağıt-Makas, Zar Atma, Yazı-Tura) */
+/* Göz İçi Efektler & Mini Oyunlar */
 const RPS_LIST=[{k:'taş',em:'✊'},{k:'kağıt',em:'✋'},{k:'makas',em:'✌️'}];
 const DICE_EM=['⚀','⚁','⚂','⚃','⚄','⚅'];
 function showEyeFx(em,isTxt=false){
@@ -577,18 +528,142 @@ function playRPS(userMove){
   else msg=`[KAHKAHA] Ben ${bot.k} seçtim ve kazandım!`;
   rpsWait=false;speak(msg,true);setTimeout(clearEyeFx,3200);
 }
-function rollDice(){
-  const n=Math.floor(Math.random()*6);
-  showEyeFx(DICE_EM[n],false);
-  speak(`[HEYECANLI] Zar attım, ${n+1} geldi!`,true);
-  setTimeout(clearEyeFx,3200);
+function rollDice(){const n=Math.floor(Math.random()*6);showEyeFx(DICE_EM[n],false);speak(`[HEYECANLI] Zar attım, ${n+1} geldi!`,true);setTimeout(clearEyeFx,3200);}
+function flipCoin(){const res=Math.random()<.5?'YAZI':'TURA';showEyeFx(res,true);speak(`[MUTLU] Parayı attım, ${res} geldi!`,true);setTimeout(clearEyeFx,3200);}
+
+/* Telegram Bot İki Yönlü Mesajlaşma & Fotoğraf Al/Gönder */
+function parseContacts(){
+  const map={};let def='';
+  tgChats.split(/[,\n]/).map(s=>s.trim()).filter(Boolean).forEach(entry=>{
+    const p=entry.split(':');
+    if(p.length>=2){const nm=p[0].trim().toLowerCase(),id=p[1].trim();if(id){map[nm]=id;if(!def)def=id;}}
+    else if(!def)def=entry;
+  });
+  return{map,def};
 }
-function flipCoin(){
-  const res=Math.random()<.5?'YAZI':'TURA';
-  showEyeFx(res,true);
-  speak(`[MUTLU] Parayı attım, ${res} geldi!`,true);
-  setTimeout(clearEyeFx,3200);
+function pickTargetChat(q){
+  const {map,def}=parseContacts(),lq=q.toLowerCase();
+  for(const [nm,id] of Object.entries(map)){if(lq.includes(nm))return{id,name:nm};}
+  return{id:def,name:''};
 }
+async function sendTgText(chatId,message){
+  if(!tgToken||!chatId)throw new Error('Telegram Token veya Chat ID eksik.');
+  showEyeFx('📩',false);
+  const r=await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chat_id:chatId,text:message})
+  });
+  const d=await r.json();setTimeout(clearEyeFx,1500);
+  if(!d.ok)throw new Error(d.description||'Telegram mesajı gönderilemedi.');
+  return true;
+}
+async function sendTgPhotoBlob(chatId,blob,caption=''){
+  if(!tgToken||!chatId)throw new Error('Telegram Token veya Chat ID eksik.');
+  showEyeFx('📩',false);
+  const fd=new FormData();fd.append('chat_id',chatId);fd.append('photo',blob,'photo.jpg');
+  if(caption)fd.append('caption',caption);
+  const r=await fetch(`https://api.telegram.org/bot${tgToken}/sendPhoto`,{method:'POST',body:fd});
+  const d=await r.json();setTimeout(clearEyeFx,1500);
+  if(!d.ok)throw new Error(d.description||'Telegram fotoğrafı gönderilemedi.');
+  return true;
+}
+async function blobToB64(blob){
+  return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob);});
+}
+async function captureCam(sendToTgChat=''){
+  if(!navigator.mediaDevices?.getUserMedia){sub.textContent='Tarayıcı kamera desteklemiyor.';return;}
+  if(!sendToTgChat&&!key){mod.classList.add('open');sub.textContent='Kamera yorumu için API anahtarı gerekli.';return;}
+  if(sendToTgChat&&(!tgToken||!sendToTgChat)){mod.classList.add('open');sub.textContent='Telegram Token ve Chat ID girin.';return;}
+  if(live){clearTimeout(sTimer);try{rec&&rec.abort();}catch(e){}}
+  b.classList.add('cam-look');$('vf').classList.add('on');
+  setSt('idle','Bakıyor...','curious');sub.textContent='📷 Kamera açılıyor...';
+  let stream=null;
+  try{
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}
+    catch(e){stream=await navigator.mediaDevices.getUserMedia({video:true});}
+    const vid=$('camVid'),can=$('camCan');vid.srcObject=stream;
+    await new Promise(res=>vid.onloadedmetadata=res);
+    await new Promise(res=>setTimeout(res,450));
+    const w=640,h=Math.round((vid.videoHeight/vid.videoWidth)*w)||480;
+    can.width=w;can.height=h;can.getContext('2d').drawImage(vid,0,0,w,h);
+    stream.getTracks().forEach(t=>t.stop());vid.srcObject=null;
+    $('vf').classList.remove('on');b.classList.remove('cam-look');
+    $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
+    if(sendToTgChat){
+      const blob=await new Promise(res=>can.toBlob(res,'image/jpeg',.82));
+      await sendTgPhotoBlob(sendToTgChat,blob,'📷 Asistandan anlık fotoğraf');
+      speak('[MUTLU] Fotoğrafı çekip Telegramdan gönderdim!',true);
+    }else{
+      const b64=can.toDataURL('image/jpeg',.75).split(',')[1];
+      ask('Kameramda şu an ne görüyorsun? Kısaca ve duygusal tepkinle yorumla.',b64);
+    }
+  }catch(e){
+    $('vf').classList.remove('on');b.classList.remove('cam-look');
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    setSt('idle','Hata','sad');sub.textContent='Hata: '+e.message;
+  }
+}
+
+async function pollTelegram(manual=false){
+  if(!tgToken||tgBusy)return;
+  if(!manual&&(state!=='idle'||mod.classList.contains('open')))return;
+  tgBusy=true;
+  try{
+    const url=`https://api.telegram.org/bot${tgToken}/getUpdates?timeout=0&limit=5${lastTgId?`&offset=${lastTgId+1}`:''}`;
+    const r=await fetch(url);const d=await r.json();
+    if(!d.ok||!d.result?.length){
+      if(manual)speak('[NORMAL] Telegramda yeni mesaj veya fotoğraf yok.',true);
+      return;
+    }
+    let handled=false;
+    for(const u of d.result){
+      lastTgId=Math.max(lastTgId,u.update_id);
+      localStorage.setItem('tg_last_id',String(lastTgId));
+      const m=u.message;if(!m)continue;
+      if(!tgChats&&m.chat?.id){tgChats=String(m.chat.id);localStorage.setItem('tg_chats',tgChats);}
+      if(!manual&&m.date*1000<bootTime)continue;
+      const from=m.from?.first_name||'Sen',chatId=m.chat.id;
+      if(m.photo?.length){
+        handled=true;
+        showEyeFx('📩',false);b.classList.add('cam-look');
+        sub.textContent=`📩 ${from} bir fotoğraf gönderdi...`;
+        setSt('think','Fotoğrafa bakıyor...','curious');
+        const fileId=m.photo[m.photo.length-1].file_id;
+        const gf=await (await fetch(`https://api.telegram.org/bot${tgToken}/getFile?file_id=${fileId}`)).json();
+        if(!gf.ok)throw new Error('Dosya yolu alınamadı.');
+        let b64=null;
+        try{
+          const imgRes=await fetch(`https://api.telegram.org/file/bot${tgToken}/${gf.result.file_path}`);
+          if(!imgRes.ok)throw new Error('İndirilemedi');
+          b64=await blobToB64(await imgRes.blob());
+        }catch(corsErr){
+          clearEyeFx();b.classList.remove('cam-look');
+          setSt('idle','CORS Engeli','sad');
+          const msg='Tarayıcı güvenlik (CORS) engeli nedeniyle Telegram fotoğrafını indiremedim.';
+          sub.textContent=msg;
+          sendTgText(chatId,'⚠️ '+msg).catch(()=>{});
+          speak('[UZGUN] Telegram fotoğrafını tarayıcı engeli yüzünden açamadım.',true);
+          return;
+        }
+        clearEyeFx();b.classList.remove('cam-look');
+        if(!key){setSt('idle','API Gerekli','sad');sub.textContent='Fotoğrafı yorumlamak için Gemini API anahtarı girin.';return;}
+        const cap=m.caption?` Kullanıcının fotoğraf notu: "${m.caption}".`:'';
+        await ask(`${from} Telegram'dan bu fotoğrafı gönderdi.${cap} Fotoğrafı incele ve duygusal tepkinle kısaca yorumla.`,b64,chatId);
+        break;
+      }else if(m.text){
+        handled=true;
+        showEyeFx('📩',false);setTimeout(clearEyeFx,1800);
+        if(!key)speak(`[MUTLU] ${from} Telegramdan yazdı: ${m.text}`,true);
+        else await ask(`${from} Telegram'dan sana şunu yazdı: "${m.text}". Ona doğrudan samimi ve duygusal tepkinle cevap ver.`,null,chatId);
+        break;
+      }
+    }
+    if(manual&&!handled)speak('[NORMAL] Telegramda yeni mesaj veya fotoğraf yok.',true);
+  }catch(e){
+    if(manual){setSt('idle','Telegram Hatası','sad');sub.textContent='Telegram hatası: '+e.message;}
+  }finally{tgBusy=false;}
+}
+setInterval(()=>pollTelegram(false),6000);
 
 /* Göz Animasyonları: Bakınma, Parmağı/İmleci Takip, Eğim, Çift Tık, Okşama, Sallama, Uyku */
 const eyesEl=document.querySelector('.eyes'),wraps=document.querySelectorAll('.eye-wrap'),faceEl=$('face');
@@ -619,7 +694,6 @@ setInterval(()=>{
   else if(idleMs>45000&&emo!=='sleepy'&&emo!=='sleeping')setSt('idle','Uykulu...','sleepy');
 },5000);
 
-/* Parmağı / İmleci Takip & Çift Tık & Okşama */
 faceEl.addEventListener('pointerdown',e=>{
   const now=Date.now();lastAct=now;dragX=e.clientX;
   const rc=faceEl.getBoundingClientRect(),rp=document.createElement('span');
@@ -658,7 +732,6 @@ faceEl.addEventListener('pointermove',e=>{
 faceEl.addEventListener('pointerleave',resetPtr);
 window.addEventListener('pointerup',()=>{dragX=null;});
 
-/* Telefon Eğim Takibi & Sallama */
 try{
   window.addEventListener('deviceorientation',e=>{
     if(e.gamma===null||(state!=='idle'&&state!=='listen'))return;
@@ -735,8 +808,32 @@ function speak(raw,force=false){
   },220);
 }
 
+/* Yerel Komutlar: Sayaç, Oyunlar & Telegram Mesaj/Fotoğraf Gönderme */
+function extractTgMsg(q){
+  const tg=pickTargetChat(q);
+  let msg=q
+    .replace(/^.*?\btelegram(?:'dan|'a|'da|dan|a|da)?\s*/i,'')
+    .replace(/\b(?:şu\s*mesajı|şunu|notu|mesajını|mesaj|diye|olarak)\b/gi,'')
+    .replace(/\b(?:gönder|yolla|at|yaz|ilet)(?:ir\s*misin|ebilir\s*misin)?[.?!]*$/i,'')
+    .trim();
+  if(tg.name){
+    const re=new RegExp(`^${tg.name}(?:'?[eya]|n?[ae])?\\b[,:\\s]*`,'i');
+    msg=msg.replace(re,'').trim();
+  }
+  msg=msg.replace(/^[:,\s"“”']+|[:,\s"“”']+$/g,'').trim();
+  return{chatId:tg.id,name:tg.name,msg};
+}
+
 function handleLocalCmd(q){
   const lq=q.toLowerCase();
+  if(tgWaitText){
+    tgWaitText=false;
+    if(/^(?:iptal|vazgeç|boşver)/.test(lq)){speak('[RAHATLAMIS] Tamam, Telegram mesajını iptal ettim.');return true;}
+    const cid=tgWaitChat||pickTargetChat('').id;tgWaitChat='';
+    if(!tgToken||!cid){speak('[UZGUN] Telegram Token veya Chat ID ayarlı değil.');return true;}
+    sendTgText(cid,q).then(()=>speak('[MUTLU] Telegramdan gönderdim!')).catch(e=>speak(`[UZGUN] Gönderemedim: ${e.message}`));
+    return true;
+  }
   if(/sayacı?\s*(?:durdur|iptal|kapat)/.test(lq)){stopTimerUI();speak('[RAHATLAMIS] Tamam, sayacı iptal ettim.');return true;}
   if(/pomodoro/.test(lq)){startCountdown(1500);speak('[KONSANTRE] 25 dakikalık Pomodoro sayacını başlattım. İyi çalışmalar!');return true;}
   const tm=lq.match(/(\d+)\s*(saniye|sn|dakika|dk)\w*\s*(?:sayaç|zamanlayıcı|alarm|kur|başlat|say)/);
@@ -748,17 +845,34 @@ function handleLocalCmd(q){
   if(rpsWait&&/\b(taş|kağıt|makas)\b/.test(lq)){playRPS(lq.match(/\b(taş|kağıt|makas)\b/)[1]);return true;}
   if(/\bzar\s*(?:at|salla|oyna)|\bzar\b/.test(lq)){rollDice();return true;}
   if(/yazı\s*tura/.test(lq)){flipCoin();return true;}
+
+  if(/telegram.*(?:mesaj|fotoğraf|yeni).*var\s*mı|telegram[ı']?\s*(?:kontrol\s*et|oku)/.test(lq)){
+    if(!tgToken){speak('[UZGUN] Telegram Bot Token ayarlı değil.');return true;}
+    pollTelegram(true);return true;
+  }
+  if(/(?:telegram.*(?:fotoğraf|foto|resim|kamera).*(?:gönder|at|yolla|çek))|(?:(?:fotoğraf|foto|resim)\s*çek.*telegram)/.test(lq)){
+    const tg=pickTargetChat(q);
+    if(!tgToken||!tg.id){speak('[UZGUN] Önce ayarlardan Telegram Token ve Chat ID girin.');return true;}
+    captureCam(tg.id);return true;
+  }
+  if(/\btelegram/.test(lq)&&/\b(?:gönder|at|yolla|yaz|ilet)\b/.test(lq)){
+    const {chatId,name,msg}=extractTgMsg(q);
+    if(!tgToken||!chatId){speak('[UZGUN] Önce ayarlardan Telegram Token ve Chat ID girin.');return true;}
+    if(!msg){tgWaitText=true;tgWaitChat=chatId;speak(`[MERAKLI] Tamam${name?` ${name} kişisine`:''}, Telegramdan ne göndermemi istersin?`);return true;}
+    sendTgText(chatId,msg).then(()=>speak(`[MUTLU] Telegramdan${name?` ${name} kişisine`:''} gönderdim: ${msg}`)).catch(e=>speak(`[UZGUN] Gönderemedim: ${e.message}`));
+    return true;
+  }
   return false;
 }
 
-async function ask(q,imgB64=null){
-  if(!imgB64&&handleLocalCmd(q))return;
-  sub.textContent=imgB64?'Kameraya bakıyorum...':`"${q}"`;
+async function ask(q,imgB64=null,tgReplyChat=null){
+  if(!imgB64&&!tgReplyChat&&handleLocalCmd(q))return;
+  sub.textContent=imgB64?'Fotoğrafa bakıyorum...':`"${q}"`;
   setSt('think','Düşünüyor...','normal');
   const parts=[{text:q}];
   if(imgB64)parts.push({inline_data:{mime_type:'image/jpeg',data:imgB64}});
   const apiContents=[...hist,{role:'user',parts}];
-  hist.push({role:'user',parts:[{text:imgB64?'[Kamera] '+q:q}]});
+  hist.push({role:'user',parts:[{text:imgB64?'[Görsel] '+q:q}]});
   if(hist.length>10)hist.shift();
   try{
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,{
@@ -771,38 +885,16 @@ async function ask(q,imgB64=null){
     });
     const d=await r.json();if(d.error)throw new Error(d.error.message);
     const ans=d.candidates?.[0]?.content?.parts?.[0]?.text||'[NORMAL] Anlayamadım, tekrar eder misin?';
-    hist.push({role:'model',parts:[{text:ans}]});speak(ans,Boolean(imgB64));
+    hist.push({role:'model',parts:[{text:ans}]});
+    if(tgReplyChat){
+      const cleanTxt=parseEmo(ans).t;
+      sendTgText(tgReplyChat,cleanTxt).catch(()=>{});
+    }
+    speak(ans,Boolean(imgB64||tgReplyChat));
   }catch(e){setSt('idle','Hata','sad');sub.textContent='Hata: '+e.message;if(live)stopLive();}
 }
 
-$('cam').onclick=async()=>{
-  lastAct=Date.now();unlockAud();
-  if(!key){mod.classList.add('open');sub.textContent='Kamera yorumu için API anahtarı gerekli.';return;}
-  if(!navigator.mediaDevices?.getUserMedia){sub.textContent='Tarayıcı kamera desteklemiyor.';return;}
-  if(live){clearTimeout(sTimer);try{rec&&rec.abort();}catch(e){}}
-  b.classList.add('cam-look');$('vf').classList.add('on');
-  setSt('idle','Bakıyor...','curious');sub.textContent='📷 Kamera açılıyor...';
-  let stream=null;
-  try{
-    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}
-    catch(e){stream=await navigator.mediaDevices.getUserMedia({video:true});}
-    const vid=$('camVid'),can=$('camCan');vid.srcObject=stream;
-    await new Promise(res=>vid.onloadedmetadata=res);
-    await new Promise(res=>setTimeout(res,450));
-    const w=640,h=Math.round((vid.videoHeight/vid.videoWidth)*w)||480;
-    can.width=w;can.height=h;can.getContext('2d').drawImage(vid,0,0,w,h);
-    stream.getTracks().forEach(t=>t.stop());vid.srcObject=null;
-    $('vf').classList.remove('on');b.classList.remove('cam-look');
-    $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
-    const b64=can.toDataURL('image/jpeg',.75).split(',')[1];
-    ask('Kameramda şu an ne görüyorsun? Kısaca ve duygusal tepkinle yorumla.',b64);
-  }catch(e){
-    $('vf').classList.remove('on');b.classList.remove('cam-look');
-    if(stream)stream.getTracks().forEach(t=>t.stop());
-    setSt('idle','Kamera Hatası','sad');sub.textContent='Kamera izni verilmedi veya açılamadı.';
-  }
-};
-
+$('cam').onclick=()=>captureCam('');
 $('face').onclick=()=>{if(live&&state==='speak'){clearInterval(dog);speechSynthesis.cancel();window.uRef=null;listen();}};
 $('fsBtn').onclick=toggleFS;
 mic.onclick=()=>{
@@ -811,9 +903,24 @@ mic.onclick=()=>{
   if(!key){mod.classList.add('open');return;}
   if(live)stopLive();else{unlockAud();lockScr();live=true;mic.classList.add('on');mic.textContent='⏹';listen();}
 };
-$('openSet').onclick=()=>{keyIn.value=key;mod.classList.add('open');};
+$('openSet').onclick=()=>{keyIn.value=key;$('tgTokIn').value=tgToken;$('tgChatIn').value=tgChats;mod.classList.add('open');};
 $('closeSet').onclick=()=>mod.classList.remove('open');
-$('saveSet').onclick=()=>{key=keyIn.value.trim();localStorage.setItem('gemini_api_key',key);mod.classList.remove('open');updDot();};
+$('saveSet').onclick=()=>{
+  key=keyIn.value.trim();tgToken=$('tgTokIn').value.trim();tgChats=$('tgChatIn').value.trim();
+  localStorage.setItem('gemini_api_key',key);localStorage.setItem('tg_token',tgToken);localStorage.setItem('tg_chats',tgChats);
+  mod.classList.remove('open');updDot();
+};
+$('findTgBtn').onclick=async()=>{
+  const tok=$('tgTokIn').value.trim();
+  if(!tok){alert('Önce Telegram Bot Token girin.');return;}
+  try{
+    const d=await (await fetch(`https://api.telegram.org/bot${tok}/getUpdates?limit=5`)).json();
+    if(!d.ok||!d.result?.length){alert('Mesaj bulunamadı. Telegramdan botunuza "Merhaba" yazıp tekrar deneyin.');return;}
+    const m=d.result[d.result.length-1].message;
+    const cid=m?.chat?.id,nm=m?.from?.first_name||'Ben';
+    if(cid){$('tgChatIn').value=`${nm}:${cid}`;alert(`Chat ID bulundu: ${nm}:${cid}`);}
+  }catch(e){alert('Telegram bağlantı hatası: '+e.message);}
+};
 $('testBtn').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Merhaba, ses testi başarılı.');u.lang='tr-TR';speechSynthesis.speak(u);};
 speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 updDot();
