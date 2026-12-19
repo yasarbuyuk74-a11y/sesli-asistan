@@ -392,16 +392,14 @@ body.e-greedy .fx::before{content:'$'}
       <option value="cool">Cool & Hafif Alaycı</option>
       <option value="teacher">Bilge & Sabırlı Öğretmen</option>
     </select>
-    <label>Türkçe Kadın Sesi Seçimi</label>
-    <select id="voiceIn"></select>
-    <button class="btest" id="testBtn">🔊 Seçili Kadın Sesini Test Et</button>
+    <button class="btest" id="testBtn">🔊 Telefon Sesini Test Et</button>
     <div class="acts"><button class="bcanc" id="closeSet">İptal</button><button class="bsave" id="saveSet">Kaydet</button></div>
   </div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id),b=document.body,st=$('st'),sub=$('sub'),mic=$('mic'),dot=$('dot'),mod=$('mod'),keyIn=$('keyIn');
-let key=localStorage.getItem('gemini_api_key')||'',userName=localStorage.getItem('bot_user_name')||'',persona=localStorage.getItem('bot_persona')||'sweet',selVoice=localStorage.getItem('bot_voice')||'';
+let key=localStorage.getItem('gemini_api_key')||'',userName=localStorage.getItem('bot_user_name')||'',persona=localStorage.getItem('bot_persona')||'sweet';
 let state='idle',emo='normal',live=false,hist=[],ctx=null,wl=null,sTimer=null,dog=null,txt='',sending=false;
 let lastAct=Date.now(),tempTimer=null,lastShake=0,lastPet=0,dragX=null,rpsWait=false;
 window.uRef=null;
@@ -416,10 +414,10 @@ const EMOS={
 };
 const EMO_RE=new RegExp(`^\\[(${Object.keys(EMOS).join('|')})\\]\\s*`,'i');
 const PERSONAS={
-  sweet:'Çok tatlı, sevecen, duygusal ve sıcak kanlı bir kadın robot asistansın.',
-  friendly:'Çok enerjik, esprili, samimi bir yakın arkadaş (kanka) gibi konuşan kadın asistansın.',
-  cool:'Havalı, özgüvenli, zeki espriler yapan hafif alaycı ama sevgi dolu cool bir kadın asistansın.',
-  teacher:'Bilge, sabırlı, merak uyandıran ve öğretmeyi seven kibar bir kadın asistansın.'
+  sweet:'Çok tatlı, sevecen, duygusal ve sıcak kanlı bir Türkçe masaüstü robot asistansın.',
+  friendly:'Çok enerjik, esprili, samimi bir yakın arkadaş (kanka) gibi konuşan Türkçe masaüstü robot asistansın.',
+  cool:'Havalı, özgüvenli, zeki espriler yapan hafif alaycı ama sevgi dolu cool bir Türkçe masaüstü robot asistansın.',
+  teacher:'Bilge, sabırlı, merak uyandıran ve öğretmeyi seven kibar bir Türkçe masaüstü robot asistansın.'
 };
 
 /* Saat & Tarih */
@@ -446,31 +444,6 @@ if('getBattery'in navigator){
     };
     upd();bat.addEventListener('levelchange',upd);bat.addEventListener('chargingchange',upd);
   }).catch(()=>{});
-}
-
-/* Kadın Sesi Seçimi & Liste */
-function getTRVoices(){return speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('tr'));}
-function pickFemaleTRVoice(){
-  const tr=getTRVoices();if(!tr.length)return null;
-  if(selVoice){const exact=tr.find(v=>v.name===selVoice);if(exact)return exact;}
-  const fem=/emel|yelda|filiz|ayla|defne|seda|meltem|female|kadın|woman|efu|ama/i;
-  const male=/ahmet|cem|tolga|kerem|male|erkek|man/i;
-  return tr.find(v=>fem.test(v.name))||tr.find(v=>v.name.includes('Google')&&!male.test(v.name))||tr.find(v=>!male.test(v.name))||tr[0];
-}
-function fillVoiceList(){
-  const vSel=$('voiceIn'),tr=getTRVoices();vSel.innerHTML='';
-  const autoOpt=document.createElement('option');autoOpt.value='';autoOpt.textContent='Otomatik (En İyi Kadın Sesi)';vSel.appendChild(autoOpt);
-  tr.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name;vSel.appendChild(o);});
-  vSel.value=selVoice;
-}
-function getVoiceTone(e){
-  if(/^(happy|joyful|laugh|excited|party|starry|playful)$/.test(e))return{pitch:1.22,rate:1.12};
-  if(/^(love|crush|caring|shy|kiss|grateful)$/.test(e))return{pitch:1.16,rate:1.0};
-  if(/^(surprised|shocked|eureka|panic|scared)$/.test(e))return{pitch:1.26,rate:1.16};
-  if(/^(sad|cry|hurt|lonely|disappointed|sleepy|sleeping|bored|sick)$/.test(e))return{pitch:.98,rate:.92};
-  if(/^(angry|furious|rage|annoyed|stubborn|grumpy)$/.test(e))return{pitch:1.04,rate:1.16};
-  if(/^(cool|mysterious|skeptical|proud)$/.test(e))return{pitch:1.05,rate:1.0};
-  return{pitch:1.12,rate:1.06};
 }
 
 /* Sentetik Ses Efektleri */
@@ -612,7 +585,7 @@ try{
 
 function updDot(){dot.className=key?'dot on':'dot';st.textContent=key?'Hazır':'API Gerekli';}
 function setSt(s,l,e=emo){state=s;emo=e;b.className=`s-${s} e-${e}${b.classList.contains('rps-show')?' rps-show':''}${b.classList.contains('sim-wave')?' sim-wave':''}`;st.textContent=l;if(s!=='idle')resetGaze();}
-function beep(f=660,d=.06){tone(f,0,d,'sine',.05);}
+function beep(f=660,d=.06){try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.05,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);}catch(e){}}
 async function lockScr(){try{if('wakeLock'in navigator)wl=await navigator.wakeLock.request('screen');}catch(e){}}
 function unlockAud(){beep(520,.05);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('');u.lang='tr-TR';u.volume=0;speechSynthesis.speak(u);}catch(e){}}
 function toggleFS(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}catch(e){}}
@@ -644,15 +617,16 @@ function parseEmo(raw){
   return{e:'normal',t:raw.trim()};
 }
 
+/* İlk koddaki orijinal ses düzeni */
 function speak(raw,force=false){
   if(!live&&!force)return;
   const {e,t}=parseEmo(raw);
   lastAct=Date.now();sub.textContent=t;setSt('speak','Konuşuyor...',e);sfx(e);
   setTimeout(()=>{
     if(!live&&!force)return;speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(t),tc=getVoiceTone(e);
-    u.lang='tr-TR';u.pitch=tc.pitch;u.rate=tc.rate;u.volume=1;
-    const v=pickFemaleTRVoice();if(v)u.voice=v;window.uRef=u;
+    const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=1.08;u.volume=1;
+    const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.toLowerCase().startsWith('tr')&&x.name.includes('Google'))||vs.find(x=>x.lang.toLowerCase().startsWith('tr'));
+    if(v)u.voice=v;window.uRef=u;
     const done=()=>{
       clearInterval(dog);window.uRef=null;
       if(live&&state==='speak')setTimeout(listen,350);
@@ -660,7 +634,7 @@ function speak(raw,force=false){
     };
     u.onend=done;u.onerror=done;speechSynthesis.speak(u);
     let spk=false,tk=0;clearInterval(dog);
-    dog=setInterval(()=>{tk++;if(speechSynthesis.speaking)spk=true;else if(spk||tk>10)done();},400);
+    dog=setInterval(()=>{tk++;if(speechSynthesis.speaking)spk=true;else if(spk||tk>8)done();},400);
   },220);
 }
 
@@ -690,7 +664,7 @@ async function ask(q,imgB64=null){
   const apiContents=[...hist,{role:'user',parts}];
   hist.push({role:'user',parts:[{text:imgB64?'[Kamera] '+q:q}]});
   if(hist.length>10)hist.shift();
-  const sys=`${PERSONAS[persona]||PERSONAS.sweet} ${userName?`Kullanıcının adı ${userName}, ona ara sıra ismiyle hitap et.`:''} Her cevabının EN BAŞINA bağlama en uygun şu 52 etiketten SADECE BİRİNİ koy: [MUTLU], [NESELI], [KAHKAHA], [GULUMSEME], [HEYECANLI], [HAYRAN], [GURURLU], [RAHATLAMIS], [KUTLAMA], [SEVGILI], [ASIK], [SEFKATLI], [UTANGAC], [MINNETTAR], [OYUNCU], [OPUCUK], [UZGUN], [AGLAYAN], [KIRGIN], [YALNIZ], [HAYAL_KIRIKLIGI], [ENDISELI], [KORKMUS], [PANIK], [KIZGIN], [OFKELI], [SINIRLI], [KISKANC], [INATCI], [SITEMKAR], [PATLAMAYA_HAZIR], [SASKIN], [SOK], [MERAKLI], [KAFASI_KARISIK], [SUPHECI], [ILGILENMIS], [AYDINLANMIS], [NORMAL], [DUSUNCELI], [KONSANTRE], [SIKILMIS], [UYKULU], [UYUYAN], [SARHOS], [BAYGIN], [HASTA], [GARIP], [COOL], [GIZEMLI], [ROBOTIK], [ZENGIN]. Etiketten sonra 1-2 cümlelik akıcı ve doğal Türkçe cevap ver; markdown veya yıldız kullanma.`;
+  const sys=`${PERSONAS[persona]||PERSONAS.sweet} ${userName?`Kullanıcının adı ${userName}, ona ara sıra ismiyle hitap et.`:''} Her cevabının EN BAŞINA bağlama en uygun şu 52 etiketten SADECE BİRİNİ koy: [MUTLU], [NESELI], [KAHKAHA], [GULUMSEME], [HEYECANLI], [HAYRAN], [GURURLU], [RAHATLAMIS], [KUTLAMA], [SEVGILI], [ASIK], [SEFKATLI], [UTANGAC], [MINNETTAR], [OYUNCU], [OPUCUK], [UZGUN], [AGLAYAN], [KIRGIN], [YALNIZ], [HAYAL_KIRIKLIGI], [ENDISELI], [KORKMUS], [PANIK], [KIZGIN], [OFKELI], [SINIRLI], [KISKANC], [INATCI], [SITEMKAR], [PATLAMAYA_HAZIR], [SASKIN], [SOK], [MERAKLI], [KAFASI_KARISIK], [SUPHECI], [ILGILENMIS], [AYDINLANMIS], [NORMAL], [DUSUNCELI], [KONSANTRE], [SIKILMIS], [UYKULU], [UYUYAN], [SARHOS], [BAYGIN], [HASTA], [GARIP], [COOL], [GIZEMLI], [ROBOTIK], [ZENGIN]. Mümkün olduğunca [NORMAL] yerine sohbete uyan duyguyu seç. Etiketten sonra 1-2 cümlelik akıcı ve doğal Türkçe cevap ver; markdown veya yıldız kullanma.`;
   try{
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -736,22 +710,16 @@ mic.onclick=()=>{
   if(!key){mod.classList.add('open');return;}
   if(live)stopLive();else{unlockAud();lockScr();live=true;mic.classList.add('on');mic.textContent='⏹';listen();}
 };
-$('openSet').onclick=()=>{keyIn.value=key;$('nameIn').value=userName;$('persIn').value=persona;fillVoiceList();mod.classList.add('open');};
+$('openSet').onclick=()=>{keyIn.value=key;$('nameIn').value=userName;$('persIn').value=persona;mod.classList.add('open');};
 $('closeSet').onclick=()=>mod.classList.remove('open');
 $('saveSet').onclick=()=>{
-  key=keyIn.value.trim();userName=$('nameIn').value.trim();persona=$('persIn').value;selVoice=$('voiceIn').value;
-  localStorage.setItem('gemini_api_key',key);localStorage.setItem('bot_user_name',userName);
-  localStorage.setItem('bot_persona',persona);localStorage.setItem('bot_voice',selVoice);
+  key=keyIn.value.trim();userName=$('nameIn').value.trim();persona=$('persIn').value;
+  localStorage.setItem('gemini_api_key',key);localStorage.setItem('bot_user_name',userName);localStorage.setItem('bot_persona',persona);
   mod.classList.remove('open');updDot();
 };
-$('testBtn').onclick=()=>{
-  speechSynthesis.cancel();selVoice=$('voiceIn').value;
-  const nm=$('nameIn').value.trim();
-  const u=new SpeechSynthesisUtterance(nm?`Merhaba ${nm}, ses testi başarılı.`:'Merhaba, kadın ses testi başarılı.');
-  u.lang='tr-TR';u.pitch=1.12;u.rate=1.06;const v=pickFemaleTRVoice();if(v)u.voice=v;speechSynthesis.speak(u);
-};
-speechSynthesis.onvoiceschanged=()=>{speechSynthesis.getVoices();fillVoiceList();};
-updDot();fillVoiceList();
+$('testBtn').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Merhaba, ses testi başarılı.');u.lang='tr-TR';speechSynthesis.speak(u);};
+speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+updDot();
 </script>
 </body>
 </html>
