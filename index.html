@@ -9,45 +9,420 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;min-height:100vh;background:#05080f;color:#e0f7fa;overflow:hidden;user-select:none}
-body{display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+body{display:flex;flex-direction:column;justify-content:space-between;align-items:center;--glow:rgba(0,229,255,.38);--aura:#00e5ff}
 .top{width:100%;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64b5f6;opacity:.55;transition:.2s;z-index:5}
 .top:active,.top:hover{opacity:1}
 .top-r{display:flex;gap:8px;align-items:center}
 .badge{display:flex;align-items:center;gap:6px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.2);padding:5px 12px;border-radius:20px}
 .dot{width:7px;height:7px;border-radius:50%;background:#ff5252}.dot.on{background:#00e676;box-shadow:0 0 6px #00e676}
 .sbtn{background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.25);color:#00e5ff;padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px}
-.face{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;width:100%;padding:0 20px;cursor:pointer}
-.eyes{display:flex;gap:clamp(44px,10vw,90px);align-items:center;justify-content:center;height:clamp(120px,36vh,190px)}
-.eye{position:relative;width:clamp(88px,20vw,145px);height:clamp(105px,28vh,165px);background:#00e5ff;border-radius:28px;transition:all .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
-.eye::before,.eye::after{content:'';position:absolute;left:-15%;width:130%;background:#05080f;transition:all .3s ease}
+
+.face{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;width:100%;padding:0 20px;cursor:pointer;overflow:hidden;transition:opacity .6s ease}
+.face::before{content:'';position:absolute;width:min(76vw,440px);height:min(44vh,280px);border-radius:50%;background:radial-gradient(circle,var(--aura) 0%,transparent 70%);opacity:.16;filter:blur(36px);pointer-events:none;transition:background .5s ease,opacity .5s ease,transform .5s ease;z-index:0}
+body.e-sleeping .face{opacity:.65}
+body.night-mode .eye{filter:brightness(.74) saturate(.86)}
+body.night-mode .face::before{opacity:.09}
+
+.clock-row{position:relative;z-index:2;display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.4px;color:rgba(178,235,242,.58);transition:opacity .4s ease;flex-wrap:wrap;justify-content:center}
+body.s-speak .clock-row,body.s-think .clock-row,body.s-listen .clock-row{opacity:.18}
+body.e-sleeping .clock-row{opacity:.85;color:rgba(178,235,242,.75)}
+.clock-t{font-weight:700;font-size:16px;color:rgba(224,247,250,.85)}
+
+.aura-ring{position:absolute;width:min(68vw,340px);height:min(68vw,340px);border-radius:50%;border:2px solid rgba(0,230,118,.38);opacity:0;pointer-events:none;z-index:0}
+body.s-listen .aura-ring{animation:listenWave 1.8s cubic-bezier(.15,.7,.35,1) infinite}
+.aura-ring.r2{animation-delay:.9s !important}
+
+/* Parçacıklar */
+.particles{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.particles span{position:absolute;opacity:0;font-size:16px;font-weight:700;left:50%;top:48%}
+.particles span:nth-child(1){margin-left:-120px;margin-top:-40px;animation-delay:0s}
+.particles span:nth-child(2){margin-left:110px;margin-top:-50px;animation-delay:.5s}
+.particles span:nth-child(3){margin-left:-70px;margin-top:-85px;animation-delay:1s}
+.particles span:nth-child(4){margin-left:75px;margin-top:-80px;animation-delay:1.5s}
+.particles span:nth-child(5){margin-left:-145px;margin-top:20px;animation-delay:.8s}
+.particles span:nth-child(6){margin-left:135px;margin-top:15px;animation-delay:1.2s}
+
+body.e-sleeping .particles span::before{content:'Z';color:#b39ddb}
+body.e-sleeping .particles span{animation:pFloatUp 2.8s ease-in-out infinite}
+body.e-love .particles span::before,body.e-crush .particles span::before,body.e-kiss .particles span::before{content:'♥';color:#ff80ab}
+body.e-love .particles span,body.e-crush .particles span,body.e-kiss .particles span{animation:pFloatUp 2.2s ease-out infinite}
+body.e-happy .particles span::before,body.e-joyful .particles span::before,body.e-excited .particles span::before,body.e-party .particles span::before,body.e-starry .particles span::before{content:'✦';color:var(--aura)}
+body.e-happy .particles span,body.e-joyful .particles span,body.e-excited .particles span,body.e-party .particles span,body.e-starry .particles span{animation:pTwinkle 1.6s ease-in-out infinite}
+body.e-cry .particles span::before,body.weather-rain.s-idle.e-normal .particles span::before{content:'💧';font-size:12px}
+body.e-cry .particles span,body.weather-rain.s-idle.e-normal .particles span{animation:pRain 1.8s linear infinite}
+
+/* Gözler, Takip, Yanak Kızarması & Lazer Tarama */
+.eyes{position:relative;z-index:2;display:flex;gap:clamp(44px,10vw,90px);align-items:center;justify-content:center;height:clamp(120px,35vh,185px);--gx:0px;--gy:0px;--px:0px;--py:0px;--tx:0px;--ty:0px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.eye-wrap{--oy:0px;transform:translate(calc(var(--gx) + var(--px) + var(--tx)),calc(var(--gy) + var(--py) + var(--ty) + var(--oy))) scaleY(var(--wink,1));transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.eye{position:relative;width:clamp(88px,20vw,145px);height:clamp(105px,28vh,165px);background:#00e5ff;border-radius:28px;transition:all .3s cubic-bezier(.4,0,.2,1);overflow:hidden;box-shadow:0 0 28px var(--glow),inset 0 -10px 22px rgba(0,0,0,.22)}
+.eye::before,.eye::after{content:'';position:absolute;left:-15%;width:130%;background:#05080f;transition:all .3s ease;z-index:3}
 .eye::before{top:-65%;height:60%}.eye::after{bottom:-65%;height:60%}
 
-body.s-idle .eye{animation:blink 4.5s infinite}
-body.s-listen .eye{height:clamp(115px,31vh,175px);background:#00e676;animation:pulse .8s infinite alternate}
-body.s-think .eye{height:clamp(26px,7vh,38px);border-radius:18px;background:#ffab00;animation:scan .65s infinite alternate}
-body.s-speak .eye{animation:talk .28s infinite alternate}
+.glint{position:absolute;top:16%;left:18%;width:22%;height:18%;border-radius:50%;background:rgba(255,255,255,.32);filter:blur(.5px);pointer-events:none;z-index:1;transition:opacity .25s ease,transform .22s ease;transform:translate(calc((var(--gx) + var(--px) + var(--tx)) * .28),calc((var(--gy) + var(--py) + var(--ty)) * .28))}
+.fx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,7vw,54px);font-weight:800;color:rgba(255,255,255,.8);opacity:0;pointer-events:none;z-index:1;transition:opacity .25s ease}
+.fx::before{content:''}
 
+/* Lazer Tarama Çizgisi */
+.scanline{position:absolute;left:0;right:0;height:4px;background:rgba(255,255,255,.75);box-shadow:0 0 12px #fff;opacity:0;pointer-events:none;z-index:2}
+body.s-think .scanline,body.cam-look .scanline{opacity:1;animation:laserSweep .9s ease-in-out infinite alternate}
+
+/* Yanak Kızarması */
+.blush{position:absolute;bottom:4px;width:44px;height:18px;border-radius:50%;background:#ff4081;filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .4s ease;z-index:1}
+.blush.l{left:-10px}.blush.r{right:-10px}
+body.e-love .blush,body.e-crush .blush,body.e-shy .blush,body.e-kiss .blush,body.e-caring .blush,body.e-grateful .blush,body.e-awkward .blush{opacity:.65}
+
+/* Oyun Görsel Katmanı (Taş-Kağıt-Makas, Zar, Yazı-Tura) */
+body.rps-show .glint{opacity:0}
+body.rps-show .fx{opacity:1 !important;font-size:clamp(38px,8vw,60px);animation:surprisedPop .35s ease}
+body.rps-show.rps-txt .fx{font-size:clamp(19px,4.5vw,30px) !important;letter-spacing:1px}
+body.rps-show .fx::before{content:attr(data-rps) !important}
+
+/* Kamera Vizörü & Flaş */
+.viewfinder{position:absolute;inset:24px;pointer-events:none;opacity:0;transform:scale(1.08);transition:all .28s ease;z-index:4}
+.viewfinder.on{opacity:1;transform:scale(1)}
+.viewfinder span{position:absolute;width:28px;height:28px;border:3px solid #00e5ff}
+.viewfinder span:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.viewfinder span:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.viewfinder span:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.viewfinder span:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+.flash.on{animation:camFlash .3s ease-out}
+
+.timer-pill{position:relative;z-index:2;display:none;align-items:center;gap:8px;padding:4px 12px;border-radius:16px;background:rgba(255,171,0,.12);border:1px solid rgba(255,171,0,.45);color:#ffd54f;font-size:13px;font-weight:700;cursor:pointer}
+.timer-pill.on{display:flex}
+
+/* Durum animasyonları */
+body.s-idle .eyes{animation:floatIdle 4.2s ease-in-out infinite}
+body.s-idle .eye{animation:blink 4.5s infinite}
+body.s-listen{--glow:rgba(0,230,118,.48);--aura:#00e676}
+body.s-listen .eyes{animation:listenFocus 1.4s ease-in-out infinite alternate}
+body.s-listen .eye{height:clamp(115px,31vh,175px);background:#00e676;animation:pulse .8s infinite alternate}
+body.s-listen .face::before{opacity:.24;transform:scale(1.1)}
+body.s-think{--glow:rgba(255,171,0,.45);--aura:#ffab00}
+body.s-think .eyes{animation:thinkTilt 1.6s ease-in-out infinite alternate}
+body.s-think .eye{height:clamp(26px,7vh,38px);border-radius:18px;background:#ffab00;animation:scan .65s infinite alternate}
+body.s-think .glint,body.s-think .fx{opacity:0 !important}
+body.s-speak .eye{animation:talk .28s infinite alternate}
+body.s-speak.e-normal .eyes{animation:speakBob .52s ease-in-out infinite alternate}
+
+/* === 52 İFADE === */
+body.e-happy{--glow:rgba(0,229,255,.5);--aura:#00e5ff}
+body.e-happy .eyes{animation:happyBounce .68s cubic-bezier(.34,1.56,.64,1) infinite alternate}
 body.e-happy .eye{background:#00e5ff;height:clamp(90px,24vh,140px);border-radius:50% 50% 24px 24px}
 body.e-happy .eye::after{bottom:-18%;border-radius:50% 50% 0 0}
+
+body.e-joyful{--glow:rgba(0,255,213,.55);--aura:#00ffd5}
+body.e-joyful .eyes{animation:happyBounce .42s cubic-bezier(.34,1.56,.64,1) infinite alternate}
+body.e-joyful .eye{background:#00ffd5;height:clamp(95px,25vh,145px);border-radius:50% 50% 26px 26px}
+body.e-joyful .eye::after{bottom:-24%;border-radius:50% 50% 0 0}
+
+body.e-laugh{--glow:rgba(29,233,182,.55);--aura:#1de9b6}
+body.e-laugh .eyes{animation:laughShake .22s ease-in-out infinite alternate}
+body.e-laugh .eye{background:#1de9b6;height:clamp(65px,17vh,100px);border-radius:60px 60px 14px 14px}
+body.e-laugh .eye::after{bottom:-6%;border-radius:55% 55% 0 0}
+
+body.e-smile{--glow:rgba(77,208,225,.42);--aura:#4dd0e1}
+body.e-smile .eyes{animation:floatIdle 3s ease-in-out infinite}
+body.e-smile .eye{background:#4dd0e1;height:clamp(96px,25vh,146px);border-radius:36px}
+body.e-smile .eye::after{bottom:-30%;border-radius:50% 50% 0 0}
+
+body.e-excited{--glow:rgba(255,234,0,.55);--aura:#ffea00}
+body.e-excited .eyes{animation:angryShake .24s linear infinite}
+body.e-excited .eye{background:#ffea00;width:clamp(98px,21vw,155px);height:clamp(115px,30vh,175px);border-radius:42px}
+
+body.e-starry{--glow:rgba(255,215,64,.6);--aura:#ffd740}
+body.e-starry .eyes{animation:happyBounce .8s ease-in-out infinite alternate}
+body.e-starry .eye{background:#ffd740;border-radius:50%;width:clamp(100px,22vw,155px);height:clamp(100px,22vw,155px)}
+body.e-starry .fx{opacity:1;animation:spinSlow 3s linear infinite;color:rgba(255,255,255,.82)}
+body.e-starry .fx::before{content:'★'}
+
+body.e-proud{--glow:rgba(0,176,255,.48);--aura:#00b0ff}
+body.e-proud .eyes{animation:proudPose 2s ease-in-out infinite alternate}
+body.e-proud .eye{background:#00b0ff;height:clamp(80px,21vh,122px);border-radius:45px 45px 18px 18px}
+body.e-proud .eye::after{bottom:-24%;border-radius:50% 50% 0 0}
+
+body.e-relieved{--glow:rgba(100,255,218,.4);--aura:#64ffda}
+body.e-relieved .eyes{animation:floatIdle 3.8s ease-in-out infinite}
+body.e-relieved .eye{background:#64ffda;height:clamp(74px,19vh,114px);border-radius:40px}
+body.e-relieved .eye::before{top:-22%;border-radius:0 0 50% 50%}
+
+body.e-party{--glow:rgba(255,64,129,.55);--aura:#ff4081}
+body.e-party .eyes{animation:partyHue 1.4s linear infinite,happyBounce .45s ease-in-out infinite alternate}
+body.e-party .eye{background:#ff4081;height:clamp(95px,25vh,145px);border-radius:50% 50% 24px 24px}
+body.e-party .eye::after{bottom:-20%;border-radius:50% 50% 0 0}
+
+body.e-love{--glow:rgba(255,64,129,.52);--aura:#ff4081}
+body.e-love .eyes{animation:loveSway 1.7s ease-in-out infinite alternate}
+body.e-love .eye{background:#ff4081;height:clamp(95px,25vh,145px);border-radius:50% 50% 20px 20px}
+body.e-love .eye::after{bottom:-22%;border-radius:50% 50% 0 0}
+body.e-love .fx{opacity:1;animation:heartBeat .9s ease-in-out infinite}
+body.e-love .fx::before{content:'♥'}
+
+body.e-crush{--glow:rgba(255,23,68,.55);--aura:#ff1744}
+body.e-crush .eyes{animation:loveSway 1.2s ease-in-out infinite alternate}
+body.e-crush .eye{background:#ff1744;width:clamp(100px,22vw,155px);height:clamp(112px,29vh,170px);border-radius:50%}
+body.e-crush .fx{opacity:1;animation:heartBeat .55s ease-in-out infinite;font-size:clamp(38px,8vw,64px)}
+body.e-crush .fx::before{content:'♥'}
+
+body.e-caring{--glow:rgba(255,138,128,.45);--aura:#ff8a80}
+body.e-caring .eyes{animation:floatIdle 3.2s ease-in-out infinite}
+body.e-caring .eye{background:#ff8a80;height:clamp(92px,24vh,138px);border-radius:36px}
+body.e-caring .eye.l::before{top:-28%;transform:rotate(-10deg)}
+body.e-caring .eye.r::before{top:-28%;transform:rotate(10deg)}
+
+body.e-shy{--glow:rgba(244,143,177,.5);--aura:#f48fb1}
+body.e-shy .eyes{animation:shyLook 2.4s ease-in-out infinite alternate}
+body.e-shy .eye{background:#f48fb1;height:clamp(84px,22vh,126px);border-radius:32px}
+body.e-shy .eye::before{top:-26%}
+
+body.e-grateful{--glow:rgba(255,171,145,.48);--aura:#ffab91}
+body.e-grateful .eyes{animation:loveSway 2s ease-in-out infinite alternate}
+body.e-grateful .eye{background:#ffab91;height:clamp(86px,23vh,130px);border-radius:50% 50% 22px 22px}
+body.e-grateful .eye::after{bottom:-20%;border-radius:50% 50% 0 0}
+
+body.e-playful{--glow:rgba(0,229,255,.5);--aura:#00e5ff}
+body.e-playful .eyes{animation:thinkTilt 1.5s ease-in-out infinite alternate}
+body.e-playful .eye.l{background:#00e5ff;height:clamp(105px,28vh,160px);border-radius:38px}
+body.e-playful .eye.r{background:#00e5ff;height:clamp(22px,6vh,34px);border-radius:20px}
+
+body.e-kiss{--glow:rgba(255,64,129,.52);--aura:#ff4081}
+body.e-kiss .eyes{animation:loveSway 1.4s ease-in-out infinite alternate}
+body.e-kiss .eye.l{background:#ff4081;height:clamp(20px,5vh,30px);border-radius:20px}
+body.e-kiss .eye.r{background:#ff4081;height:clamp(102px,26vh,152px);border-radius:50%}
+body.e-kiss .eye.r .fx{opacity:1;animation:heartBeat .75s ease-in-out infinite}
+body.e-kiss .eye.r .fx::before{content:'♥'}
+
+body.e-sad{--glow:rgba(66,165,245,.38);--aura:#42a5f5}
+body.e-sad .eyes{animation:sadDroop 2.2s ease-in-out infinite alternate}
 body.e-sad .eye{background:#42a5f5;height:clamp(85px,22vh,130px)}
 body.e-sad .eye.l::before{top:-18%;transform:rotate(-16deg)}
 body.e-sad .eye.r::before{top:-18%;transform:rotate(16deg)}
+
+body.e-cry{--glow:rgba(41,182,246,.45);--aura:#29b6f6}
+body.e-cry .eyes{animation:angryShake .35s linear infinite}
+body.e-cry .eye{background:#29b6f6;height:clamp(68px,18vh,105px);border-radius:26px}
+body.e-cry .eye.l::before{top:-14%;transform:rotate(-18deg)}
+body.e-cry .eye.r::before{top:-14%;transform:rotate(18deg)}
+body.e-cry .fx{opacity:1;align-items:flex-end;padding-bottom:6px;font-size:clamp(18px,4vw,28px);animation:tearDrop 1s ease-in infinite}
+body.e-cry .fx::before{content:'💧'}
+
+body.e-hurt{--glow:rgba(121,134,203,.38);--aura:#7986cb}
+body.e-hurt .eyes{animation:sadDroop 2.4s ease-in-out infinite alternate}
+body.e-hurt .eye{background:#7986cb;height:clamp(76px,20vh,118px)}
+body.e-hurt .eye.l::before{top:-15%;transform:rotate(-20deg)}
+body.e-hurt .eye.r::before{top:-22%;transform:rotate(12deg)}
+
+body.e-lonely{--glow:rgba(92,107,192,.32);--aura:#5c6bc0}
+body.e-lonely .eyes{animation:sadDroop 3s ease-in-out infinite alternate}
+body.e-lonely .eye{background:#5c6bc0;width:clamp(72px,16vw,118px);height:clamp(80px,20vh,120px);opacity:.85}
+body.e-lonely .eye.l::before{top:-24%;transform:rotate(-12deg)}
+body.e-lonely .eye.r::before{top:-24%;transform:rotate(12deg)}
+
+body.e-disappointed{--glow:rgba(120,144,156,.35);--aura:#78909c}
+body.e-disappointed .eyes{animation:sadDroop 2.8s ease-in-out infinite alternate}
+body.e-disappointed .eye{background:#78909c;height:clamp(72px,19vh,112px);border-radius:20px}
+body.e-disappointed .eye::before{top:-12%}
+
+body.e-worried{--glow:rgba(79,195,247,.42);--aura:#4fc3f7}
+body.e-worried .eyes{animation:angryShake .45s linear infinite}
+body.e-worried .eye{background:#4fc3f7;height:clamp(95px,24vh,142px);border-radius:36px}
+body.e-worried .eye.l::before{top:-22%;transform:rotate(-20deg)}
+body.e-worried .eye.r::before{top:-22%;transform:rotate(20deg)}
+
+body.e-scared{--glow:rgba(179,229,252,.5);--aura:#b3e5fc}
+body.e-scared .eyes{animation:angryShake .16s linear infinite}
+body.e-scared .eye{background:#b3e5fc;width:clamp(68px,15vw,108px);height:clamp(96px,25vh,144px);border-radius:50%}
+
+body.e-panic{--glow:rgba(255,110,64,.52);--aura:#ff6e40}
+body.e-panic .eyes{animation:angryShake .14s linear infinite}
+body.e-panic .eye.l{background:#ff6e40;width:clamp(106px,22vw,160px);height:clamp(118px,31vh,176px);border-radius:50%}
+body.e-panic .eye.r{background:#ff6e40;width:clamp(74px,16vw,116px);height:clamp(84px,22vh,126px);border-radius:50%}
+
+body.e-angry{--glow:rgba(255,61,0,.52);--aura:#ff3d00}
+body.e-angry .eyes{animation:angryShake .2s linear infinite}
 body.e-angry .eye{background:#ff3d00;height:clamp(85px,22vh,130px)}
 body.e-angry .eye.l::before{top:-12%;transform:rotate(18deg)}
 body.e-angry .eye.r::before{top:-12%;transform:rotate(-18deg)}
+
+body.e-furious{--glow:rgba(213,0,0,.62);--aura:#d50000}
+body.e-furious .eyes{animation:angryShake .12s linear infinite}
+body.e-furious .eye{background:#d50000;height:clamp(58px,15vh,92px);border-radius:16px}
+body.e-furious .eye.l::before{top:-8%;transform:rotate(24deg)}
+body.e-furious .eye.r::before{top:-8%;transform:rotate(-24deg)}
+
+body.e-annoyed{--glow:rgba(255,112,67,.42);--aura:#ff7043}
+body.e-annoyed .eyes{animation:thinkTilt 2s ease-in-out infinite alternate}
+body.e-annoyed .eye{background:#ff7043;height:clamp(68px,18vh,106px);border-radius:18px}
+body.e-annoyed .eye::before{top:-10%}
+
+body.e-jealous{--glow:rgba(174,234,0,.42);--aura:#aeea00}
+body.e-jealous .eyes{animation:shyLook 1.8s ease-in-out infinite alternate}
+body.e-jealous .eye{background:#aeea00;height:clamp(68px,18vh,106px);border-radius:20px}
+body.e-jealous .eye.l::before{top:-14%;transform:rotate(14deg)}
+body.e-jealous .eye.r::before{top:-14%;transform:rotate(-14deg)}
+
+body.e-stubborn{--glow:rgba(255,87,34,.45);--aura:#ff5722}
+body.e-stubborn .eye{background:#ff5722;height:clamp(82px,21vh,124px);border-radius:12px}
+body.e-stubborn .eye.l::before{top:-18%;transform:rotate(10deg)}
+body.e-stubborn .eye.r::before{top:-18%;transform:rotate(-10deg)}
+
+body.e-grumpy{--glow:rgba(255,138,101,.44);--aura:#ff8a65}
+body.e-grumpy .eyes{animation:thinkTilt 1.8s ease-in-out infinite alternate}
+body.e-grumpy .eye.l{background:#ff8a65;height:clamp(88px,23vh,132px);border-radius:22px}
+body.e-grumpy .eye.l::before{top:-22%;transform:rotate(16deg)}
+body.e-grumpy .eye.r{background:#ff8a65;height:clamp(62px,16vh,96px);border-radius:18px}
+body.e-grumpy .eye.r::before{top:-12%;transform:rotate(-12deg)}
+
+body.e-rage{--glow:rgba(255,23,68,.65);--aura:#ff1744}
+body.e-rage .eyes{animation:angryShake .1s linear infinite}
+body.e-rage .eye{background:#ff1744;height:clamp(76px,20vh,118px);border-radius:18px}
+body.e-rage .eye.l::before{top:-10%;transform:rotate(22deg)}
+body.e-rage .eye.r::before{top:-10%;transform:rotate(-22deg)}
+body.e-rage .fx{opacity:1;animation:popFast .35s ease infinite alternate;color:rgba(255,255,255,.78)}
+body.e-rage .fx::before{content:'⚡'}
+
+body.e-surprised{--glow:rgba(128,245,255,.55);--aura:#80f5ff}
+body.e-surprised .eyes{animation:surprisedPop .45s cubic-bezier(.22,1.6,.36,1)}
 body.e-surprised .eye{background:#80f5ff;width:clamp(105px,22vw,160px);height:clamp(115px,30vh,175px);border-radius:50%}
-body.e-love .eye{background:#ff4081;height:clamp(95px,25vh,145px);border-radius:50% 50% 20px 20px}
-body.e-love .eye::after{bottom:-22%;border-radius:50% 50% 0 0}
+
+body.e-shocked{--glow:rgba(224,247,250,.65);--aura:#e0f7fa}
+body.e-shocked .eyes{animation:surprisedPop .35s cubic-bezier(.22,1.6,.36,1)}
+body.e-shocked .eye{background:#e0f7fa;width:clamp(112px,24vw,170px);height:clamp(112px,24vw,170px);border-radius:50%}
+
+body.e-curious{--glow:rgba(64,196,255,.48);--aura:#40c4ff}
+body.e-curious .eyes{animation:thinkTilt 1.6s ease-in-out infinite alternate}
+body.e-curious .eye.l{background:#40c4ff;width:clamp(102px,22vw,155px);height:clamp(115px,30vh,172px);border-radius:50%}
+body.e-curious .eye.r{background:#40c4ff;height:clamp(74px,19vh,112px);border-radius:24px}
+
+body.e-confused{--glow:rgba(179,136,255,.48);--aura:#b388ff}
+body.e-confused .eyes{animation:thinkTilt 1.4s ease-in-out infinite alternate}
+body.e-confused .ew-l{--oy:-8px}
+body.e-confused .ew-r{--oy:8px}
+body.e-confused .eye{background:#b388ff}
+body.e-confused .eye.l{height:clamp(98px,25vh,148px);border-radius:40px}
+body.e-confused .eye.r{height:clamp(66px,17vh,102px);border-radius:20px}
+body.e-confused .eye.r .fx{opacity:1;animation:popFast .8s ease-in-out infinite alternate}
+body.e-confused .eye.r .fx::before{content:'?'}
+
+body.e-skeptical{--glow:rgba(0,229,255,.42);--aura:#00e5ff}
+body.e-skeptical .eye.l{background:#00e5ff;height:clamp(102px,27vh,156px);border-radius:36px}
+body.e-skeptical .eye.r{background:#00e5ff;height:clamp(34px,9vh,52px);border-radius:16px}
+
+body.e-interested{--glow:rgba(24,255,255,.52);--aura:#18ffff}
+body.e-interested .eyes{animation:listenFocus 1.2s ease-in-out infinite alternate}
+body.e-interested .eye{background:#18ffff;width:clamp(98px,21vw,152px);height:clamp(112px,29vh,172px);border-radius:42px}
+
+body.e-eureka{--glow:rgba(255,255,0,.62);--aura:#ffff00}
+body.e-eureka .eyes{animation:surprisedPop .4s cubic-bezier(.22,1.6,.36,1)}
+body.e-eureka .eye{background:#ffee58;width:clamp(98px,21vw,152px);height:clamp(115px,30vh,172px);border-radius:44px}
+body.e-eureka .fx{opacity:1;animation:popFast .45s ease infinite alternate;color:rgba(255,255,255,.88)}
+body.e-eureka .fx::before{content:'!'}
+
+body.e-thoughtful{--glow:rgba(124,77,255,.42);--aura:#7c4dff}
+body.e-thoughtful .eyes{animation:thinkTilt 2.4s ease-in-out infinite alternate}
+body.e-thoughtful .eye{background:#7c4dff;height:clamp(84px,22vh,128px);border-radius:26px}
+body.e-thoughtful .eye::after{bottom:-32%}
+
+body.e-focused{--glow:rgba(0,184,212,.48);--aura:#00b8d4}
+body.e-focused .eye{background:#00b8d4;height:clamp(48px,12vh,76px);border-radius:16px}
+
+body.e-bored{--glow:rgba(144,164,174,.32);--aura:#90a4ae}
+body.e-bored .eyes{animation:sadDroop 3s ease-in-out infinite alternate}
+body.e-bored .eye{background:#90a4ae;height:clamp(74px,19vh,112px);border-radius:22px}
+body.e-bored .eye::before{top:-4%}
+
+body.e-sleepy{--glow:rgba(149,117,205,.35);--aura:#9575cd}
+body.e-sleepy .eyes{animation:sadDroop 2.6s ease-in-out infinite alternate}
+body.e-sleepy .eye{background:#9575cd;height:clamp(44px,11vh,68px);border-radius:24px}
+
+body.e-sleeping{--glow:rgba(103,58,183,.3);--aura:#673ab7}
+body.e-sleeping .eyes{animation:floatIdle 4.8s ease-in-out infinite}
+body.e-sleeping .eye{background:#7e57c2;height:clamp(14px,3.6vh,22px);border-radius:14px}
+body.e-sleeping .glint{opacity:0}
+body.e-sleeping .fx{opacity:1;font-size:clamp(22px,5vw,34px);animation:zzzFloat 2s ease-in-out infinite}
+body.e-sleeping .fx::before{content:'Z'}
+
+body.e-dizzy{--glow:rgba(224,64,251,.5);--aura:#e040fb}
+body.e-dizzy .eyes{animation:loveSway .6s ease-in-out infinite alternate}
+body.e-dizzy .eye{background:#e040fb;width:clamp(98px,21vw,150px);height:clamp(98px,21vw,150px);border-radius:50%}
+body.e-dizzy .fx{opacity:1;animation:spinFast 1s linear infinite;color:rgba(255,255,255,.82)}
+body.e-dizzy .fx::before{content:'@'}
+
+body.e-ko{--glow:rgba(158,158,158,.35);--aura:#9e9e9e}
+body.e-ko .eyes{animation:sadDroop 2.2s ease-in-out infinite alternate}
+body.e-ko .eye{background:#757575;height:clamp(90px,23vh,136px);border-radius:24px}
+body.e-ko .fx{opacity:1;color:rgba(255,255,255,.88)}
+body.e-ko .fx::before{content:'✕'}
+
+body.e-sick{--glow:rgba(156,204,101,.42);--aura:#9ccc65}
+body.e-sick .eyes{animation:angryShake .5s linear infinite}
+body.e-sick .eye{background:#9ccc65;height:clamp(74px,19vh,112px);border-radius:26px}
+body.e-sick .eye.l::before{top:-16%;transform:rotate(-14deg)}
+body.e-sick .eye.r::before{top:-16%;transform:rotate(14deg)}
+
+body.e-awkward{--glow:rgba(128,203,196,.42);--aura:#80cbc4}
+body.e-awkward .eyes{animation:shyLook 1.5s ease-in-out infinite alternate}
+body.e-awkward .eye{background:#80cbc4;height:clamp(78px,20vh,118px);border-radius:28px}
+body.e-awkward .eye::before{top:-18%}
+
+body.e-cool{--glow:rgba(83,109,254,.5);--aura:#536dfe}
+body.e-cool .eyes{animation:proudPose 2.2s ease-in-out infinite alternate}
+body.e-cool .eye{background:#536dfe;height:clamp(64px,17vh,98px);border-radius:8px 8px 34px 34px}
+
+body.e-mysterious{--glow:rgba(170,0,255,.48);--aura:#aa00ff}
+body.e-mysterious .eyes{animation:floatIdle 3.5s ease-in-out infinite}
+body.e-mysterious .eye{background:#aa00ff;height:clamp(54px,14vh,84px);border-radius:30px 30px 16px 16px}
+
+body.e-robotic{--glow:rgba(0,230,118,.5);--aura:#00e676}
+body.e-robotic .eye{background:repeating-linear-gradient(0deg,#00e676 0px,#00e676 6px,#00a152 6px,#00a152 9px);height:clamp(92px,24vh,140px);border-radius:8px}
+
+body.e-greedy{--glow:rgba(255,193,7,.58);--aura:#ffc107}
+body.e-greedy .eyes{animation:happyBounce .7s ease-in-out infinite alternate}
+body.e-greedy .eye{background:#ffc107;height:clamp(100px,26vh,152px);border-radius:36px}
+body.e-greedy .fx{opacity:1;animation:heartBeat .9s ease-in-out infinite;color:rgba(255,255,255,.86)}
+body.e-greedy .fx::before{content:'$'}
+
+.eyes.poke{animation:pokeBounce .5s cubic-bezier(.34,1.56,.64,1) !important}
+.ripple{position:absolute;width:24px;height:24px;border-radius:50%;border:2px solid var(--aura);transform:translate(-50%,-50%) scale(0);opacity:.75;pointer-events:none;z-index:1;animation:rippleOut .65s cubic-bezier(.16,1,.3,1) forwards}
 
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.06)}}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes scan{from{transform:translateX(-12px)}to{transform:translateX(12px)}}
 @keyframes talk{from{transform:scaleY(.88)}to{transform:scaleY(1.06)}}
+@keyframes laserSweep{from{top:10%}to{top:85%}}
+@keyframes camFlash{0%{opacity:.75}100%{opacity:0}}
+@keyframes pFloatUp{0%{transform:translateY(10px) scale(.7);opacity:0}30%{opacity:.85}100%{transform:translateY(-60px) scale(1.15);opacity:0}}
+@keyframes pTwinkle{0%,100%{transform:scale(.4) rotate(0deg);opacity:0}50%{transform:scale(1.15) rotate(90deg);opacity:.9}}
+@keyframes pRain{0%{transform:translateY(-40px);opacity:0}30%{opacity:.75}100%{transform:translateY(75px);opacity:0}}
 
-.sub{max-width:86%;text-align:center;font-size:15px;line-height:1.45;color:rgba(178,235,242,.85);min-height:42px}
-.ctrl{width:100%;padding:6px 20px 16px;display:flex;justify-content:center}
-.mic{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,229,255,.35);background:rgba(0,229,255,.06);color:rgba(0,229,255,.75);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
-.mic.on{border-color:rgba(255,82,82,.55);background:rgba(255,82,82,.14);color:#ff5252}
+@keyframes floatIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes listenFocus{from{transform:scale(1) translateY(0)}to{transform:scale(1.03) translateY(-4px)}}
+@keyframes listenWave{0%{transform:scale(.45);opacity:.65}100%{transform:scale(1.45);opacity:0}}
+@keyframes thinkTilt{from{transform:rotate(-4deg) translateY(-2px)}to{transform:rotate(4deg) translateY(2px)}}
+@keyframes speakBob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes happyBounce{from{transform:translateY(2px) scale(1)}to{transform:translateY(-10px) scale(1.03)}}
+@keyframes laughShake{from{transform:translateY(-4px) scale(1.03)}to{transform:translateY(4px) scale(.98)}}
+@keyframes proudPose{from{transform:translateY(-4px) rotate(-1.5deg)}to{transform:translateY(-8px) rotate(1.5deg)}}
+@keyframes shyLook{from{transform:translate(8px,5px)}to{transform:translate(16px,8px)}}
+@keyframes sadDroop{from{transform:translateY(3px)}to{transform:translateY(11px)}}
+@keyframes angryShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,-1px)}}
+@keyframes surprisedPop{0%{transform:scale(.82)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes loveSway{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.04)}}
+@keyframes heartBeat{0%,100%{transform:scale(.92)}50%{transform:scale(1.14)}}
+@keyframes spinSlow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes spinFast{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes popFast{from{transform:scale(.9)}to{transform:scale(1.15)}}
+@keyframes tearDrop{0%{transform:translateY(-6px);opacity:.9}100%{transform:translateY(10px);opacity:.2}}
+@keyframes zzzFloat{0%,100%{transform:translate(4px,-4px) scale(.9)}50%{transform:translate(10px,-12px) scale(1.1)}}
+@keyframes partyHue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+@keyframes pokeBounce{0%{transform:scale(1)}35%{transform:scale(1.12,.86)}70%{transform:scale(.95,1.06)}100%{transform:scale(1)}}
+@keyframes rippleOut{to{transform:translate(-50%,-50%) scale(8);opacity:0}}
+
+.sub{position:relative;z-index:2;max-width:86%;text-align:center;font-size:15px;line-height:1.45;color:rgba(178,235,242,.85);min-height:42px}
+.ctrl{width:100%;padding:6px 20px 16px;display:flex;justify-content:center;align-items:center;gap:14px;z-index:5}
+.mic,.cam{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,229,255,.35);background:rgba(0,229,255,.06);color:rgba(0,229,255,.75);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.mic.on{border-color:rgba(255,82,82,.55);background:rgba(255,82,82,.14);color:#ff5252;animation:micPulse 1.4s ease-out infinite}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(255,82,82,.45)}70%{box-shadow:0 0 0 12px rgba(255,82,82,0)}100%{box-shadow:0 0 0 0 rgba(255,82,82,0)}}
 
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;justify-content:center;align-items:center;padding:20px;z-index:20}
 .modal.open{display:flex}
@@ -68,10 +443,26 @@ body.e-love .eye::after{bottom:-22%;border-radius:50% 50% 0 0}
   </div>
 </div>
 <div class="face" id="face">
-  <div class="eyes"><div class="eye l"></div><div class="eye r"></div></div>
+  <div class="aura-ring"></div>
+  <div class="aura-ring r2"></div>
+  <div class="particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="viewfinder" id="vf"><span></span><span></span><span></span><span></span></div>
+  <div class="clock-row"><span class="clock-t" id="clkT">--:--</span><span id="clkD">--</span><span id="wxT"></span><span id="batT"></span></div>
+  <div class="eyes">
+    <div class="eye-wrap ew-l"><div class="eye l"><span class="glint"></span><span class="scanline"></span><span class="fx" id="fxL"></span></div></div>
+    <div class="eye-wrap ew-r"><div class="eye r"><span class="glint"></span><span class="scanline"></span><span class="fx" id="fxR"></span></div></div>
+    <div class="blush l"></div><div class="blush r"></div>
+  </div>
+  <div class="timer-pill" id="timerPill" title="İptal etmek için dokunun">⏱ <span id="timerTxt">00:00</span> ✕</div>
   <div class="sub" id="sub">Sohbet için alttaki mikrofona dokunun.</div>
 </div>
-<div class="ctrl"><button class="mic" id="mic">🎤</button></div>
+<div class="flash" id="flash"></div>
+<div class="ctrl">
+  <button class="mic" id="mic">🎤</button>
+  <button class="cam" id="cam" title="Kamerayla Gör">📷</button>
+</div>
+<video id="camVid" autoplay playsinline style="display:none"></video>
+<canvas id="camCan" style="display:none"></canvas>
 <div class="modal" id="mod">
   <div class="card">
     <h3>Gemini API Ayarı</h3>
@@ -84,10 +475,214 @@ body.e-love .eye::after{bottom:-22%;border-radius:50% 50% 0 0}
 <script>
 const $=id=>document.getElementById(id),b=document.body,st=$('st'),sub=$('sub'),mic=$('mic'),dot=$('dot'),mod=$('mod'),keyIn=$('keyIn');
 let key=localStorage.getItem('gemini_api_key')||'',state='idle',emo='normal',live=false,hist=[],ctx=null,wl=null,sTimer=null,dog=null,txt='',sending=false;
+let lastAct=Date.now(),tempTimer=null,lastShake=0,lastPet=0,dragX=null,lastTap=0,ptrTimer=null,rpsWait=false,rainMode=false;
 window.uRef=null;
 
+const EMOS={
+  MUTLU:'happy',NESELI:'joyful',KAHKAHA:'laugh',GULUMSEME:'smile',HEYECANLI:'excited',HAYRAN:'starry',GURURLU:'proud',RAHATLAMIS:'relieved',KUTLAMA:'party',
+  SEVGILI:'love',ASIK:'crush',SEFKATLI:'caring',UTANGAC:'shy',MINNETTAR:'grateful',OYUNCU:'playful',OPUCUK:'kiss',
+  UZGUN:'sad',AGLAYAN:'cry',KIRGIN:'hurt',YALNIZ:'lonely',HAYAL_KIRIKLIGI:'disappointed',ENDISELI:'worried',KORKMUS:'scared',PANIK:'panic',
+  KIZGIN:'angry',OFKELI:'furious',SINIRLI:'annoyed',KISKANC:'jealous',INATCI:'stubborn',SITEMKAR:'grumpy',PATLAMAYA_HAZIR:'rage',
+  SASKIN:'surprised',SOK:'shocked',MERAKLI:'curious',KAFASI_KARISIK:'confused',SUPHECI:'skeptical',ILGILENMIS:'interested',AYDINLANMIS:'eureka',
+  NORMAL:'normal',DUSUNCELI:'thoughtful',KONSANTRE:'focused',SIKILMIS:'bored',UYKULU:'sleepy',UYUYAN:'sleeping',SARHOS:'dizzy',BAYGIN:'ko',HASTA:'sick',GARIP:'awkward',COOL:'cool',GIZEMLI:'mysterious',ROBOTIK:'robotic',ZENGIN:'greedy'
+};
+const EMO_RE=new RegExp(`^\\[(${Object.keys(EMOS).join('|')})\\]\\s*`,'i');
+
+/* Boşta Dijital Saat, Tarih & Otomatik Gece Modu */
+function updClock(){
+  const d=new Date(),hr=d.getHours();
+  $('clkT').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  $('clkD').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',weekday:'short'});
+  b.classList.toggle('night-mode',hr>=23||hr<6);
+}
+updClock();setInterval(updClock,5000);
+
+/* Canlı Hava Durumu (Open-Meteo, API Anahtarsız) */
+function wxIcon(c){
+  if(c===0)return'☀️';if(c<=3)return'⛅';if(c<=48)return'🌫️';
+  if(c<=67||(c>=80&&c<=82))return'🌧️';if(c<=77)return'❄️';if(c>=95)return'⛈️';return'🌤️';
+}
+async function loadWeather(){
+  try{
+    let lat,lon;
+    try{
+      const p=await new Promise((res,rej)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(res,rej,{timeout:5000,maximumAge:600000}):rej());
+      lat=p.coords.latitude;lon=p.coords.longitude;
+    }catch(e){
+      const g=await (await fetch('https://get.geojs.io/v1/ip/geo.json')).json();
+      lat=g.latitude;lon=g.longitude;
+    }
+    if(!lat||!lon)return;
+    const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code`)).json();
+    if(w.current){
+      const wc=w.current.weather_code,tp=Math.round(w.current.temperature_2m);
+      $('wxT').textContent=`${wxIcon(wc)} ${tp}°C`;
+      rainMode=(wc>=51&&wc<=67)||(wc>=80&&wc<=82);
+      b.classList.toggle('weather-rain',rainMode);
+    }
+  }catch(e){}
+}
+loadWeather();setInterval(loadWeather,1200000);
+
+/* Canlı Pil Tepkisi */
+let prevCharge=null,lowWarned=false;
+if('getBattery'in navigator){
+  navigator.getBattery().then(bat=>{
+    const upd=()=>{
+      const pct=Math.round(bat.level*100);
+      $('batT').textContent=`${bat.charging?'⚡':'🔋'} %${pct}`;
+      if(prevCharge!==null&&bat.charging&&!prevCharge){
+        tempEmo('excited',2400);sub.textContent='Oh, enerji geldi! Teşekkürler ⚡';
+      }else if(!bat.charging&&pct<=15&&!lowWarned){
+        lowWarned=true;tempEmo('sick',2600);sub.textContent=`Şarjım %${pct}, biraz acıktım...`;
+      }else if(pct>20)lowWarned=false;
+      prevCharge=bat.charging;
+    };
+    upd();bat.addEventListener('levelchange',upd);bat.addEventListener('chargingchange',upd);
+  }).catch(()=>{});
+}
+
+/* Sayaç / Pomodoro */
+let cdTimer=null,cdSec=0;
+function stopTimerUI(){clearInterval(cdTimer);cdTimer=null;$('timerPill').classList.remove('on');}
+function fmtSec(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+function startCountdown(secs){
+  stopTimerUI();cdSec=secs;$('timerPill').classList.add('on');$('timerTxt').textContent=fmtSec(cdSec);
+  cdTimer=setInterval(()=>{
+    cdSec--;$('timerTxt').textContent=fmtSec(Math.max(0,cdSec));
+    if(cdSec<=0){
+      stopTimerUI();
+      [0,220,440].forEach(ms=>setTimeout(()=>beep(880,.14),ms));
+      speak('[HEYECANLI] Süre doldu! Zamanlayıcı tamamlandı.',true);
+    }
+  },1000);
+}
+$('timerPill').onclick=e=>{e.stopPropagation();stopTimerUI();sub.textContent='Sayaç iptal edildi.';};
+
+/* Göz İçi Mini Oyunlar (Taş-Kağıt-Makas, Zar Atma, Yazı-Tura) */
+const RPS_LIST=[{k:'taş',em:'✊'},{k:'kağıt',em:'✋'},{k:'makas',em:'✌️'}];
+const DICE_EM=['⚀','⚁','⚂','⚃','⚄','⚅'];
+function showEyeFx(em,isTxt=false){
+  $('fxL').setAttribute('data-rps',em);$('fxR').setAttribute('data-rps',em);
+  b.classList.add('rps-show');b.classList.toggle('rps-txt',isTxt);
+}
+function clearEyeFx(){b.classList.remove('rps-show','rps-txt');}
+function playRPS(userMove){
+  const bot=RPS_LIST[Math.floor(Math.random()*3)];
+  showEyeFx(bot.em,false);
+  let msg='';
+  if(userMove===bot.k)msg=`[SASKIN] Ben de ${bot.k} seçtim! Berabere kaldık!`;
+  else if((userMove==='taş'&&bot.k==='makas')||(userMove==='kağıt'&&bot.k==='taş')||(userMove==='makas'&&bot.k==='kağıt'))
+    msg=`[UZGUN] Ben ${bot.k} yaptım, sen kazandın! Tebrikler.`;
+  else msg=`[KAHKAHA] Ben ${bot.k} seçtim ve kazandım!`;
+  rpsWait=false;speak(msg,true);setTimeout(clearEyeFx,3200);
+}
+function rollDice(){
+  const n=Math.floor(Math.random()*6);
+  showEyeFx(DICE_EM[n],false);
+  speak(`[HEYECANLI] Zar attım, ${n+1} geldi!`,true);
+  setTimeout(clearEyeFx,3200);
+}
+function flipCoin(){
+  const res=Math.random()<.5?'YAZI':'TURA';
+  showEyeFx(res,true);
+  speak(`[MUTLU] Parayı attım, ${res} geldi!`,true);
+  setTimeout(clearEyeFx,3200);
+}
+
+/* Göz Animasyonları: Bakınma, Parmağı/İmleci Takip, Eğim, Çift Tık, Okşama, Sallama, Uyku */
+const eyesEl=document.querySelector('.eyes'),wraps=document.querySelectorAll('.eye-wrap'),faceEl=$('face');
+function resetGaze(){eyesEl.style.setProperty('--gx','0px');eyesEl.style.setProperty('--gy','0px');wraps.forEach(w=>w.style.setProperty('--wink','1'));}
+function resetPtr(){eyesEl.style.setProperty('--px','0px');eyesEl.style.setProperty('--py','0px');}
+function tempEmo(e,ms=1800){
+  if(live)return;
+  clearTimeout(tempTimer);setSt('idle','Tepki',e);
+  tempTimer=setTimeout(()=>{if(state==='idle'&&!live)setSt('idle',key?'Hazır':'API Gerekli','normal');},ms);
+}
+
+(function idleLife(){
+  setTimeout(()=>{
+    if(state==='idle'&&emo==='normal'){
+      const r=Math.random();
+      if(r<.18){const w=wraps[Math.random()<.5?0:1];w.style.setProperty('--wink','.07');setTimeout(()=>w.style.setProperty('--wink','1'),180);}
+      else if(r<.35)resetGaze();
+      else{eyesEl.style.setProperty('--gx',((Math.random()-.5)*24).toFixed(1)+'px');eyesEl.style.setProperty('--gy',((Math.random()-.5)*12).toFixed(1)+'px');}
+    }else resetGaze();
+    idleLife();
+  },1600+Math.random()*2400);
+})();
+
+setInterval(()=>{
+  if(state!=='idle'||live||mod.classList.contains('open'))return;
+  const idleMs=Date.now()-lastAct;
+  if(idleMs>65000&&emo!=='sleeping')setSt('idle','Uyuyor...','sleeping');
+  else if(idleMs>45000&&emo!=='sleepy'&&emo!=='sleeping')setSt('idle','Uykulu...','sleepy');
+},5000);
+
+/* Parmağı / İmleci Takip & Çift Tık & Okşama */
+faceEl.addEventListener('pointerdown',e=>{
+  const now=Date.now();lastAct=now;dragX=e.clientX;
+  const rc=faceEl.getBoundingClientRect(),rp=document.createElement('span');
+  rp.className='ripple';rp.style.left=(e.clientX-rc.left)+'px';rp.style.top=(e.clientY-rc.top)+'px';
+  faceEl.appendChild(rp);rp.addEventListener('animationend',()=>rp.remove());
+
+  if(state==='idle'){
+    if(now-lastTap<320){
+      lastTap=0;clearTimeout(tempTimer);setSt('idle','Gıdıklandı!','surprised');
+      sub.textContent='Hihihi, gıdıklandım!';
+      tempTimer=setTimeout(()=>{
+        if(state==='idle'&&!live){setSt('idle','Kahkaha','laugh');tempTimer=setTimeout(()=>{if(state==='idle'&&!live)setSt('idle',key?'Hazır':'API Gerekli','normal');},1400);}
+      },420);
+      return;
+    }
+    lastTap=now;
+    if(emo==='sleeping'||emo==='sleepy'){tempEmo('happy',1300);sub.textContent='Günaydın! Uyandım.';}
+    else{eyesEl.classList.remove('poke');void eyesEl.offsetWidth;eyesEl.classList.add('poke');setTimeout(()=>eyesEl.classList.remove('poke'),520);}
+  }
+});
+
+faceEl.addEventListener('pointermove',e=>{
+  if(state==='idle'||state==='listen'){
+    const rc=faceEl.getBoundingClientRect();
+    const nx=((e.clientX-(rc.left+rc.width/2))/(rc.width/2));
+    const ny=((e.clientY-(rc.top+rc.height/2))/(rc.height/2));
+    eyesEl.style.setProperty('--px',(Math.max(-1,Math.min(1,nx))*18).toFixed(1)+'px');
+    eyesEl.style.setProperty('--py',(Math.max(-1,Math.min(1,ny))*12).toFixed(1)+'px');
+    clearTimeout(ptrTimer);ptrTimer=setTimeout(resetPtr,1500);
+  }
+  if(dragX!==null&&state==='idle'&&!live&&Math.abs(e.clientX-dragX)>48&&Date.now()-lastPet>1600){
+    lastPet=Date.now();dragX=e.clientX;lastAct=Date.now();
+    tempEmo('love',1900);sub.textContent='Mmm, bu çok hoşuma gitti ♥';
+  }
+});
+faceEl.addEventListener('pointerleave',resetPtr);
+window.addEventListener('pointerup',()=>{dragX=null;});
+
+/* Telefon Eğim Takibi & Sallama */
+try{
+  window.addEventListener('deviceorientation',e=>{
+    if(e.gamma===null||(state!=='idle'&&state!=='listen'))return;
+    const gx=Math.max(-1,Math.min(1,e.gamma/35))*14;
+    const gy=Math.max(-1,Math.min(1,((e.beta||45)-45)/35))*8;
+    eyesEl.style.setProperty('--tx',gx.toFixed(1)+'px');
+    eyesEl.style.setProperty('--ty',gy.toFixed(1)+'px');
+  });
+  window.addEventListener('devicemotion',e=>{
+    const a=e.accelerationIncludingGravity;if(!a)return;
+    if(Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0)>34&&Date.now()-lastShake>3200){
+      lastShake=Date.now();lastAct=Date.now();
+      if(state==='idle'&&!live){tempEmo('dizzy',2300);sub.textContent='Başım döndü!';}
+    }
+  });
+}catch(e){}
+
 function updDot(){dot.className=key?'dot on':'dot';st.textContent=key?'Hazır':'API Gerekli';}
-function setSt(s,l,e=emo){state=s;emo=e;b.className=`s-${s} e-${e}`;st.textContent=l;}
+function setSt(s,l,e=emo){
+  state=s;emo=e;
+  const keep=[b.classList.contains('rps-show')?'rps-show':'',b.classList.contains('rps-txt')?'rps-txt':'',b.classList.contains('night-mode')?'night-mode':'',b.classList.contains('weather-rain')?'weather-rain':'',b.classList.contains('cam-look')?'cam-look':''].filter(Boolean).join(' ');
+  b.className=`s-${s} e-${e}${keep?' '+keep:''}`;
+  st.textContent=l;if(s!=='idle')resetGaze();
+}
 function beep(f=660,d=.06){try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.05,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);}catch(e){}}
 async function lockScr(){try{if('wakeLock'in navigator)wl=await navigator.wakeLock.request('screen');}catch(e){}}
 function unlockAud(){beep(520,.05);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('');u.lang='tr-TR';u.volume=0;speechSynthesis.speak(u);}catch(e){}}
@@ -98,7 +693,7 @@ let rec=null;
 function initRec(){
   if(!SR)return null;
   const r=new SR();r.lang='tr-TR';r.interimResults=true;r.continuous=false;
-  r.onstart=()=>{txt='';sending=false;setSt('listen','Dinliyor...','normal');sub.textContent='...';beep(680,.05);};
+  r.onstart=()=>{txt='';sending=false;lastAct=Date.now();setSt('listen','Dinliyor...','normal');sub.textContent='...';beep(680,.05);};
   r.onresult=e=>{
     let c='',fin=false;
     for(let i=0;i<e.results.length;i++){c+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true;}
@@ -115,49 +710,103 @@ function listen(){if(!live)return;clearInterval(dog);speechSynthesis.cancel();if
 function stopLive(){live=false;sending=false;clearTimeout(sTimer);clearInterval(dog);try{wl&&wl.release();wl=null;}catch(e){}mic.classList.remove('on');mic.textContent='🎤';speechSynthesis.cancel();try{rec&&rec.abort();}catch(e){}setSt('idle','Kapalı','normal');sub.textContent='Sohbet için mikrofona dokunun.';}
 
 function parseEmo(raw){
-  const map={MUTLU:'happy',UZGUN:'sad',SASKIN:'surprised',KIZGIN:'angry',SEVGILI:'love',NORMAL:'normal'};
-  const m=raw.match(/^\[(MUTLU|UZGUN|SASKIN|KIZGIN|SEVGILI|NORMAL)\]\s*/i);
-  if(m)return{e:map[m[1].toUpperCase()]||'normal',t:raw.replace(m[0],'').trim()};
+  const m=raw.match(EMO_RE);
+  if(m)return{e:EMOS[m[1].toUpperCase()]||'normal',t:raw.replace(m[0],'').trim()};
   return{e:'normal',t:raw.trim()};
 }
 
-function speak(raw){
-  if(!live)return;
+function speak(raw,force=false){
+  if(!live&&!force)return;
   const {e,t}=parseEmo(raw);
-  sub.textContent=t;setSt('speak','Konuşuyor...',e);
+  lastAct=Date.now();sub.textContent=t;setSt('speak','Konuşuyor...',e);
   setTimeout(()=>{
-    if(!live)return;speechSynthesis.cancel();
+    if(!live&&!force)return;speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=1.08;u.volume=1;
     const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.toLowerCase().startsWith('tr')&&x.name.includes('Google'))||vs.find(x=>x.lang.toLowerCase().startsWith('tr'));
     if(v)u.voice=v;window.uRef=u;
-    const done=()=>{clearInterval(dog);window.uRef=null;if(live&&state==='speak')setTimeout(listen,350);};
+    const done=()=>{
+      clearInterval(dog);window.uRef=null;
+      if(live&&state==='speak')setTimeout(listen,350);
+      else if(force&&!live)setTimeout(()=>setSt('idle',key?'Hazır':'API Gerekli','normal'),600);
+    };
     u.onend=done;u.onerror=done;speechSynthesis.speak(u);
     let spk=false,tk=0;clearInterval(dog);
     dog=setInterval(()=>{tk++;if(speechSynthesis.speaking)spk=true;else if(spk||tk>8)done();},400);
   },220);
 }
 
-async function ask(q){
-  sub.textContent=`"${q}"`;setSt('think','Düşünüyor...','normal');
-  hist.push({role:'user',parts:[{text:q}]});if(hist.length>10)hist.shift();
+function handleLocalCmd(q){
+  const lq=q.toLowerCase();
+  if(/sayacı?\s*(?:durdur|iptal|kapat)/.test(lq)){stopTimerUI();speak('[RAHATLAMIS] Tamam, sayacı iptal ettim.');return true;}
+  if(/pomodoro/.test(lq)){startCountdown(1500);speak('[KONSANTRE] 25 dakikalık Pomodoro sayacını başlattım. İyi çalışmalar!');return true;}
+  const tm=lq.match(/(\d+)\s*(saniye|sn|dakika|dk)\w*\s*(?:sayaç|zamanlayıcı|alarm|kur|başlat|say)/);
+  if(tm){
+    const n=parseInt(tm[1],10),sec=tm[2].startsWith('d')?n*60:n;
+    if(sec>0){startCountdown(sec);speak(`[MUTLU] ${n} ${tm[2].startsWith('d')?'dakikalık':'saniyelik'} sayacı başlattım!`);return true;}
+  }
+  if(/taş\s*kağıt\s*makas/.test(lq)){rpsWait=true;speak('[OYUNCU] Hadi oynayalım! Taş, kağıt ya da makas... Seçimini söyle!');return true;}
+  if(rpsWait&&/\b(taş|kağıt|makas)\b/.test(lq)){playRPS(lq.match(/\b(taş|kağıt|makas)\b/)[1]);return true;}
+  if(/\bzar\s*(?:at|salla|oyna)|\bzar\b/.test(lq)){rollDice();return true;}
+  if(/yazı\s*tura/.test(lq)){flipCoin();return true;}
+  return false;
+}
+
+async function ask(q,imgB64=null){
+  if(!imgB64&&handleLocalCmd(q))return;
+  sub.textContent=imgB64?'Kameraya bakıyorum...':`"${q}"`;
+  setSt('think','Düşünüyor...','normal');
+  const parts=[{text:q}];
+  if(imgB64)parts.push({inline_data:{mime_type:'image/jpeg',data:imgB64}});
+  const apiContents=[...hist,{role:'user',parts}];
+  hist.push({role:'user',parts:[{text:imgB64?'[Kamera] '+q:q}]});
+  if(hist.length>10)hist.shift();
   try{
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
-        system_instruction:{parts:[{text:'Sen canlı sesli sohbet eden, duygusal tepkileri güçlü ve samimi bir Türkçe masaüstü robot asistansın. Kullanıcının söylediklerinin ruh halini ve kendi vereceğin cevabın tonunu analiz et; konuşmanın doğal akışına göre her cevabının EN BAŞINA şu etiketlerden sadece birini koy: [MUTLU] (sevinç, espri, güzel haber, neşe), [UZGUN] (empati, yorgunluk, kötü haber, teselli), [SASKIN] (beklenmedik bilgi, hayret, ilginç soru), [KIZGIN] (sinir bozucu durumlar, sitem, tatlı sert tepki), [SEVGILI] (iltifat, teşekkür, sıcaklık), [NORMAL] (sadece tamamen nötr bilgi soruları). Mümkün olduğunca [NORMAL] yerine sohbete uyan duyguyu seç. Etiketten sonra 1-2 cümlelik akıcı ve doğal bir Türkçe cevap ver; markdown veya yıldız kullanma.'}]},
+        system_instruction:{parts:[{text:'Sen canlı sesli sohbet eden, duygusal tepkileri güçlü ve samimi bir Türkçe masaüstü robot asistansın. Kullanıcının söylediklerinin ruh halini ve kendi vereceğin cevabın tonunu analiz et; konuşmanın doğal akışına göre her cevabının EN BAŞINA şu 52 etiketten sadece birini koy: [MUTLU], [NESELI], [KAHKAHA], [GULUMSEME], [HEYECANLI], [HAYRAN], [GURURLU], [RAHATLAMIS], [KUTLAMA], [SEVGILI], [ASIK], [SEFKATLI], [UTANGAC], [MINNETTAR], [OYUNCU], [OPUCUK], [UZGUN], [AGLAYAN], [KIRGIN], [YALNIZ], [HAYAL_KIRIKLIGI], [ENDISELI], [KORKMUS], [PANIK], [KIZGIN], [OFKELI], [SINIRLI], [KISKANC], [INATCI], [SITEMKAR], [PATLAMAYA_HAZIR], [SASKIN], [SOK], [MERAKLI], [KAFASI_KARISIK], [SUPHECI], [ILGILENMIS], [AYDINLANMIS], [NORMAL], [DUSUNCELI], [KONSANTRE], [SIKILMIS], [UYKULU], [UYUYAN], [SARHOS], [BAYGIN], [HASTA], [GARIP], [COOL], [GIZEMLI], [ROBOTIK], [ZENGIN]. Mümkün olduğunca [NORMAL] yerine sohbete uyan duyguyu seç. Etiketten sonra 1-2 cümlelik akıcı ve doğal bir Türkçe cevap ver; markdown veya yıldız kullanma.'}]},
         generationConfig:{maxOutputTokens:150,temperature:.8},
-        contents:hist
+        contents:apiContents
       })
     });
     const d=await r.json();if(d.error)throw new Error(d.error.message);
     const ans=d.candidates?.[0]?.content?.parts?.[0]?.text||'[NORMAL] Anlayamadım, tekrar eder misin?';
-    hist.push({role:'model',parts:[{text:ans}]});if(live)speak(ans);
-  }catch(e){setSt('idle','Hata','sad');sub.textContent='Hata: '+e.message;stopLive();}
+    hist.push({role:'model',parts:[{text:ans}]});speak(ans,Boolean(imgB64));
+  }catch(e){setSt('idle','Hata','sad');sub.textContent='Hata: '+e.message;if(live)stopLive();}
 }
+
+$('cam').onclick=async()=>{
+  lastAct=Date.now();unlockAud();
+  if(!key){mod.classList.add('open');sub.textContent='Kamera yorumu için API anahtarı gerekli.';return;}
+  if(!navigator.mediaDevices?.getUserMedia){sub.textContent='Tarayıcı kamera desteklemiyor.';return;}
+  if(live){clearTimeout(sTimer);try{rec&&rec.abort();}catch(e){}}
+  b.classList.add('cam-look');$('vf').classList.add('on');
+  setSt('idle','Bakıyor...','curious');sub.textContent='📷 Kamera açılıyor...';
+  let stream=null;
+  try{
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});}
+    catch(e){stream=await navigator.mediaDevices.getUserMedia({video:true});}
+    const vid=$('camVid'),can=$('camCan');vid.srcObject=stream;
+    await new Promise(res=>vid.onloadedmetadata=res);
+    await new Promise(res=>setTimeout(res,450));
+    const w=640,h=Math.round((vid.videoHeight/vid.videoWidth)*w)||480;
+    can.width=w;can.height=h;can.getContext('2d').drawImage(vid,0,0,w,h);
+    stream.getTracks().forEach(t=>t.stop());vid.srcObject=null;
+    $('vf').classList.remove('on');b.classList.remove('cam-look');
+    $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
+    const b64=can.toDataURL('image/jpeg',.75).split(',')[1];
+    ask('Kameramda şu an ne görüyorsun? Kısaca ve duygusal tepkinle yorumla.',b64);
+  }catch(e){
+    $('vf').classList.remove('on');b.classList.remove('cam-look');
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    setSt('idle','Kamera Hatası','sad');sub.textContent='Kamera izni verilmedi veya açılamadı.';
+  }
+};
 
 $('face').onclick=()=>{if(live&&state==='speak'){clearInterval(dog);speechSynthesis.cancel();window.uRef=null;listen();}};
 $('fsBtn').onclick=toggleFS;
 mic.onclick=()=>{
+  lastAct=Date.now();
   if(!SR){sub.textContent='Chrome tarayıcı kullanın.';return;}
   if(!key){mod.classList.add('open');return;}
   if(live)stopLive();else{unlockAud();lockScr();live=true;mic.classList.add('on');mic.textContent='⏹';listen();}
