@@ -17,7 +17,7 @@ body{display:flex;flex-direction:column;justify-content:space-between;align-item
 .dot{width:7px;height:7px;border-radius:50%;background:#ff5252}.dot.on{background:#00e676;box-shadow:0 0 6px #00e676}
 .sbtn{background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.25);color:#00e5ff;padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px}
 
-.face{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;width:100%;padding:0 20px;cursor:pointer;overflow:hidden;transition:opacity .6s ease}
+.face{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;width:100%;padding:0 16px;cursor:pointer;overflow:hidden;transition:opacity .6s ease}
 .face::before{content:'';position:absolute;width:min(76vw,440px);height:min(44vh,280px);border-radius:50%;background:radial-gradient(circle,var(--aura) 0%,transparent 70%);opacity:.16;filter:blur(36px);pointer-events:none;transition:background .5s ease,opacity .5s ease,transform .5s ease;z-index:0}
 body.e-sleeping .face{opacity:.65}
 body.night-mode .eye{filter:brightness(.74) saturate(.86)}
@@ -50,7 +50,30 @@ body.e-happy .particles span,body.e-joyful .particles span,body.e-excited .parti
 body.e-cry .particles span::before,body.weather-rain.s-idle.e-normal .particles span::before{content:'💧';font-size:12px}
 body.e-cry .particles span,body.weather-rain.s-idle.e-normal .particles span{animation:pRain 1.8s linear infinite}
 
-.eyes{position:relative;z-index:2;display:flex;gap:clamp(44px,10vw,90px);align-items:center;justify-content:center;height:clamp(120px,35vh,185px);--gx:0px;--gy:0px;--px:0px;--py:0px;--tx:0px;--ty:0px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+/* Sahne: Gözler Sol + Saydam Bilgi Kutusu Sağ */
+.stage{position:relative;z-index:2;width:100%;max-width:860px;display:flex;align-items:center;justify-content:center;transition:all .55s cubic-bezier(.22,1,.36,1)}
+.eyes-slot{display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:all .55s cubic-bezier(.22,1,.36,1)}
+body.has-card .stage{justify-content:space-between;gap:10px}
+body.has-card .eyes-slot{flex:0 0 36%;transform:scale(.56);transform-origin:center center}
+body.has-card .eyes{--gx:12px !important}
+@media (min-width:640px){
+  body.has-card .eyes-slot{flex:0 0 42%;transform:scale(.78)}
+}
+
+.info-card{width:0;max-width:0;opacity:0;overflow:hidden;padding:0;border:0 solid rgba(0,229,255,.28);border-radius:18px;background:rgba(13,25,46,.52);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 22px var(--glow);transition:all .5s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;gap:8px;max-height:52vh}
+body.has-card .info-card{flex:1;width:auto;max-width:440px;opacity:1;padding:12px 14px;border-width:1px}
+.ic-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ic-title-wrap{display:flex;align-items:center;gap:7px;min-width:0}
+.ic-ico{font-size:20px;flex-shrink:0}
+.ic-title{font-size:14px;font-weight:700;color:#e0f7fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic-close{background:rgba(255,255,255,.08);border:0;color:#90caf9;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:12px;flex-shrink:0}
+.ic-img{width:100%;max-height:135px;object-fit:cover;border-radius:11px;display:none;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)}
+.ic-img.on{display:block}
+.ic-list{list-style:none;display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.ic-list li{font-size:12.5px;line-height:1.35;color:rgba(224,247,250,.9);padding-left:12px;position:relative}
+.ic-list li::before{content:'•';position:absolute;left:0;color:var(--aura);font-weight:700}
+
+.eyes{position:relative;z-index:2;display:flex;gap:clamp(44px,10vw,90px);align-items:center;justify-content:center;height:clamp(120px,34vh,180px);--gx:0px;--gy:0px;--px:0px;--py:0px;--tx:0px;--ty:0px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .eye-wrap{--oy:0px;transform:translate(calc(var(--gx) + var(--px) + var(--tx)),calc(var(--gy) + var(--py) + var(--ty) + var(--oy))) scaleY(var(--wink,1));transition:transform .28s cubic-bezier(.22,1,.36,1)}
 .eye{position:relative;width:clamp(88px,20vw,145px);height:clamp(105px,28vh,165px);background:#00e5ff;border-radius:28px;transition:all .3s cubic-bezier(.4,0,.2,1);overflow:hidden;box-shadow:0 0 28px var(--glow),inset 0 -10px 22px rgba(0,0,0,.22)}
 .eye::before,.eye::after{content:'';position:absolute;left:-15%;width:130%;background:#05080f;transition:all .3s ease;z-index:3}
@@ -391,11 +414,25 @@ body.e-greedy .fx::before{content:'$'}
   <div class="particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="viewfinder" id="vf"><span></span><span></span><span></span><span></span></div>
   <div class="clock-row"><span class="clock-t" id="clkT">--:--</span><span id="clkD">--</span><span id="wxT"></span><span id="batT"></span></div>
-  <div class="eyes">
-    <div class="eye-wrap ew-l"><div class="eye l"><span class="glint"></span><span class="scanline"></span><span class="fx" id="fxL"></span></div></div>
-    <div class="eye-wrap ew-r"><div class="eye r"><span class="glint"></span><span class="scanline"></span><span class="fx" id="fxR"></span></div></div>
-    <div class="blush l"></div><div class="blush r"></div>
+
+  <div class="stage">
+    <div class="eyes-slot">
+      <div class="eyes">
+        <div class="eye-wrap ew-l"><div class="eye l"><span class="glint"></span><span class="scanline"></span><span class="fx" id="fxL"></span></div></div>
+        <div class="eye-wrap ew-r"><div class="eye r"><span class="glint"></span><span class="scanline"></span><span class="fx" id="fxR"></span></div></div>
+        <div class="blush l"></div><div class="blush r"></div>
+      </div>
+    </div>
+    <div class="info-card" id="infoCard">
+      <div class="ic-head">
+        <div class="ic-title-wrap"><span class="ic-ico" id="icIco">✨</span><span class="ic-title" id="icTitle">Bilgi</span></div>
+        <button class="ic-close" id="icClose" title="Kapat">✕</button>
+      </div>
+      <img class="ic-img" id="icImg" alt="" />
+      <ul class="ic-list" id="icList"></ul>
+    </div>
   </div>
+
   <div class="timer-pill" id="timerPill" title="İptal etmek için dokunun">⏱ <span id="timerTxt">00:00</span> ✕</div>
   <div class="sub" id="sub">Sohbet için alttaki mikrofona dokunun.</div>
 </div>
@@ -413,18 +450,21 @@ body.e-greedy .fx::before{content:'$'}
     <input id="keyIn" type="password" placeholder="API anahtarınızı yapıştırın" />
     <label>Telegram Bot Token (İsteğe Bağlı)</label>
     <input id="tgTokIn" type="password" placeholder="123456:ABC-DEF..." />
-    <label>Telegram Chat ID veya Rehber (Örn: Ben:12345, Anne:67890)</label>
-    <input id="tgChatIn" type="text" placeholder="Chat ID veya İsim:ID, ..." />
+    <label>Telegram Chat ID veya Rehber (Örn: Ben:123456789)</label>
+    <input id="tgChatIn" type="text" placeholder="Sayısal Chat ID veya İsim:ID" />
+    <label>Telegram Fotoğraf Proxy URL (CORS için)</label>
+    <input id="tgProxyIn" type="text" placeholder="https://....workers.dev" />
     <button class="btg" id="findTgBtn">🔍 Son Telegram Mesajından Chat ID Bul</button>
+    <button class="btg" id="testTgBtn">📨 Telegram Test Mesajı At</button>
     <button class="btest" id="testBtn">🔊 Telefon Sesini Test Et</button>
     <div class="acts"><button class="bcanc" id="closeSet">İptal</button><button class="bsave" id="saveSet">Kaydet</button></div>
   </div>
 </div>
 <script>
 const $=id=>document.getElementById(id),b=document.body,st=$('st'),sub=$('sub'),mic=$('mic'),dot=$('dot'),mod=$('mod'),keyIn=$('keyIn');
-let key=localStorage.getItem('gemini_api_key')||'',tgToken=localStorage.getItem('tg_token')||'',tgChats=localStorage.getItem('tg_chats')||'';
+let key=localStorage.getItem('gemini_api_key')||'',tgToken=localStorage.getItem('tg_token')||'',tgChats=localStorage.getItem('tg_chats')||'',tgProxy=localStorage.getItem('tg_proxy')||'';
 let state='idle',emo='normal',live=false,hist=[],ctx=null,wl=null,sTimer=null,dog=null,txt='',sending=false;
-let lastAct=Date.now(),tempTimer=null,lastShake=0,lastPet=0,dragX=null,lastTap=0,ptrTimer=null,rpsWait=false,rainMode=false;
+let lastAct=Date.now(),tempTimer=null,lastShake=0,lastPet=0,dragX=null,lastTap=0,ptrTimer=null,rpsWait=false,rainMode=false,cardTimer=null;
 let lastTgId=Number(localStorage.getItem('tg_last_id')||0),tgBusy=false,tgWaitText=false,tgWaitChat='';
 const bootTime=Date.now()-60000;
 window.uRef=null;
@@ -437,9 +477,49 @@ const EMOS={
   SASKIN:'surprised',SOK:'shocked',MERAKLI:'curious',KAFASI_KARISIK:'confused',SUPHECI:'skeptical',ILGILENMIS:'interested',AYDINLANMIS:'eureka',
   NORMAL:'normal',DUSUNCELI:'thoughtful',KONSANTRE:'focused',SIKILMIS:'bored',UYKULU:'sleepy',UYUYAN:'sleeping',SARHOS:'dizzy',BAYGIN:'ko',HASTA:'sick',GARIP:'awkward',COOL:'cool',GIZEMLI:'mysterious',ROBOTIK:'robotic',ZENGIN:'greedy'
 };
-const EMO_RE=new RegExp(`^\\[(${Object.keys(EMOS).join('|')})\\]\\s*`,'i');
+const EMO_RE=new RegExp(`\\[(${Object.keys(EMOS).join('|')})\\]\\s*`,'i');
 
-/* Boşta Dijital Saat, Tarih & Otomatik Gece Modu */
+/* Saydam Bilgi Kutusu */
+function hideInfoCard(){
+  clearTimeout(cardTimer);
+  b.classList.remove('has-card');
+  $('icImg').classList.remove('on');$('icImg').removeAttribute('src');
+}
+async function fetchWikiImg(query){
+  if(!query)return'';
+  const tryWiki=async lang=>{
+    const u=`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=420&format=json&origin=*`;
+    const d=await (await fetch(u)).json();
+    const pages=d?.query?.pages;
+    if(!pages)return'';
+    const p=Object.values(pages)[0];
+    return p?.thumbnail?.source||'';
+  };
+  try{return (await tryWiki('tr'))||(await tryWiki('en'))||'';}catch(e){return'';}
+}
+async function showInfoCard(ico,title,items,wikiQuery){
+  clearTimeout(cardTimer);
+  $('icIco').textContent=ico||'✨';
+  $('icTitle').textContent=title||'Bilgi';
+  const ul=$('icList');ul.innerHTML='';
+  items.slice(0,4).forEach(it=>{
+    const li=document.createElement('li');li.textContent=it;ul.appendChild(li);
+  });
+  const img=$('icImg');img.classList.remove('on');img.removeAttribute('src');
+  b.classList.add('has-card');
+  if(wikiQuery){
+    const src=await fetchWikiImg(wikiQuery);
+    if(src&&b.classList.contains('has-card')){
+      img.onload=()=>img.classList.add('on');
+      img.onerror=()=>img.classList.remove('on');
+      img.src=src;
+    }
+  }
+  cardTimer=setTimeout(()=>{if(state==='idle')hideInfoCard();},35000);
+}
+$('infoCard').onclick=e=>e.stopPropagation();
+$('icClose').onclick=e=>{e.stopPropagation();hideInfoCard();};
+
 function updClock(){
   const d=new Date(),hr=d.getHours();
   $('clkT').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
@@ -448,7 +528,6 @@ function updClock(){
 }
 updClock();setInterval(updClock,5000);
 
-/* Canlı Hava Durumu (Open-Meteo, API Anahtarsız) */
 function wxIcon(c){
   if(c===0)return'☀️';if(c<=3)return'⛅';if(c<=48)return'🌫️';
   if(c<=67||(c>=80&&c<=82))return'🌧️';if(c<=77)return'❄️';if(c>=95)return'⛈️';return'🌤️';
@@ -475,7 +554,6 @@ async function loadWeather(){
 }
 loadWeather();setInterval(loadWeather,1200000);
 
-/* Canlı Pil Tepkisi */
 let prevCharge=null,lowWarned=false;
 if('getBattery'in navigator){
   navigator.getBattery().then(bat=>{
@@ -493,7 +571,6 @@ if('getBattery'in navigator){
   }).catch(()=>{});
 }
 
-/* Sayaç / Pomodoro */
 let cdTimer=null,cdSec=0;
 function stopTimerUI(){clearInterval(cdTimer);cdTimer=null;$('timerPill').classList.remove('on');}
 function fmtSec(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
@@ -510,10 +587,10 @@ function startCountdown(secs){
 }
 $('timerPill').onclick=e=>{e.stopPropagation();stopTimerUI();sub.textContent='Sayaç iptal edildi.';};
 
-/* Göz İçi Efektler & Mini Oyunlar */
 const RPS_LIST=[{k:'taş',em:'✊'},{k:'kağıt',em:'✋'},{k:'makas',em:'✌️'}];
 const DICE_EM=['⚀','⚁','⚂','⚃','⚄','⚅'];
 function showEyeFx(em,isTxt=false){
+  hideInfoCard();
   $('fxL').setAttribute('data-rps',em);$('fxR').setAttribute('data-rps',em);
   b.classList.add('rps-show');b.classList.toggle('rps-txt',isTxt);
 }
@@ -531,13 +608,23 @@ function playRPS(userMove){
 function rollDice(){const n=Math.floor(Math.random()*6);showEyeFx(DICE_EM[n],false);speak(`[HEYECANLI] Zar attım, ${n+1} geldi!`,true);setTimeout(clearEyeFx,3200);}
 function flipCoin(){const res=Math.random()<.5?'YAZI':'TURA';showEyeFx(res,true);speak(`[MUTLU] Parayı attım, ${res} geldi!`,true);setTimeout(clearEyeFx,3200);}
 
-/* Telegram Bot İki Yönlü Mesajlaşma & Fotoğraf Al/Gönder */
-function parseContacts(){
+function cleanChatId(raw){
+  const s=String(raw||'').trim();
+  const num=s.match(/^-?\d+$/);if(num)return num[0];
+  const anyNum=s.match(/-?\d{5,}/);if(anyNum)return anyNum[0];
+  return s;
+}
+function parseContacts(str=tgChats){
   const map={};let def='';
-  tgChats.split(/[,\n]/).map(s=>s.trim()).filter(Boolean).forEach(entry=>{
-    const p=entry.split(':');
-    if(p.length>=2){const nm=p[0].trim().toLowerCase(),id=p[1].trim();if(id){map[nm]=id;if(!def)def=id;}}
-    else if(!def)def=entry;
+  String(str||'').split(/[,\n]/).map(s=>s.trim()).filter(Boolean).forEach(entry=>{
+    const idx=entry.indexOf(':');
+    if(idx>0){
+      const nm=entry.slice(0,idx).trim().toLowerCase(),id=cleanChatId(entry.slice(idx+1));
+      if(id){map[nm]=id;if(!def)def=id;}
+    }else{
+      const id=cleanChatId(entry);
+      if(id&&!def)def=id;
+    }
   });
   return{map,def};
 }
@@ -546,21 +633,25 @@ function pickTargetChat(q){
   for(const [nm,id] of Object.entries(map)){if(lq.includes(nm))return{id,name:nm};}
   return{id:def,name:''};
 }
-async function sendTgText(chatId,message){
-  if(!tgToken||!chatId)throw new Error('Telegram Token veya Chat ID eksik.');
+async function sendTgText(chatId,message,tok=tgToken){
+  const cid=cleanChatId(chatId),txtOut=String(message||'').trim();
+  if(!tok||!cid)throw new Error('Telegram Token veya Chat ID eksik.');
+  if(!txtOut)throw new Error('Gönderilecek mesaj metni boş.');
+  if(cid.startsWith('@'))throw new Error('Kullanıcı adı (@...) yerine sayısal Chat ID girin.');
   showEyeFx('📩',false);
-  const r=await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`,{
+  const r=await fetch(`https://api.telegram.org/bot${tok}/sendMessage`,{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({chat_id:chatId,text:message})
+    body:JSON.stringify({chat_id:cid,text:txtOut})
   });
   const d=await r.json();setTimeout(clearEyeFx,1500);
   if(!d.ok)throw new Error(d.description||'Telegram mesajı gönderilemedi.');
   return true;
 }
 async function sendTgPhotoBlob(chatId,blob,caption=''){
-  if(!tgToken||!chatId)throw new Error('Telegram Token veya Chat ID eksik.');
+  const cid=cleanChatId(chatId);
+  if(!tgToken||!cid)throw new Error('Telegram Token veya Chat ID eksik.');
   showEyeFx('📩',false);
-  const fd=new FormData();fd.append('chat_id',chatId);fd.append('photo',blob,'photo.jpg');
+  const fd=new FormData();fd.append('chat_id',cid);fd.append('photo',blob,'photo.jpg');
   if(caption)fd.append('caption',caption);
   const r=await fetch(`https://api.telegram.org/bot${tgToken}/sendPhoto`,{method:'POST',body:fd});
   const d=await r.json();setTimeout(clearEyeFx,1500);
@@ -575,7 +666,7 @@ async function captureCam(sendToTgChat=''){
   if(!sendToTgChat&&!key){mod.classList.add('open');sub.textContent='Kamera yorumu için API anahtarı gerekli.';return;}
   if(sendToTgChat&&(!tgToken||!sendToTgChat)){mod.classList.add('open');sub.textContent='Telegram Token ve Chat ID girin.';return;}
   if(live){clearTimeout(sTimer);try{rec&&rec.abort();}catch(e){}}
-  b.classList.add('cam-look');$('vf').classList.add('on');
+  hideInfoCard();b.classList.add('cam-look');$('vf').classList.add('on');
   setSt('idle','Bakıyor...','curious');sub.textContent='📷 Kamera açılıyor...';
   let stream=null;
   try{
@@ -631,18 +722,20 @@ async function pollTelegram(manual=false){
         const fileId=m.photo[m.photo.length-1].file_id;
         const gf=await (await fetch(`https://api.telegram.org/bot${tgToken}/getFile?file_id=${fileId}`)).json();
         if(!gf.ok)throw new Error('Dosya yolu alınamadı.');
+        const fileUrl=`https://api.telegram.org/file/bot${tgToken}/${gf.result.file_path}`;
+        const fetchUrl=tgProxy?(tgProxy.includes('url=')?tgProxy+encodeURIComponent(fileUrl):tgProxy.replace(/\/+$/,'')+'/?url='+encodeURIComponent(fileUrl)):fileUrl;
         let b64=null;
         try{
-          const imgRes=await fetch(`https://api.telegram.org/file/bot${tgToken}/${gf.result.file_path}`);
+          const imgRes=await fetch(fetchUrl);
           if(!imgRes.ok)throw new Error('İndirilemedi');
           b64=await blobToB64(await imgRes.blob());
         }catch(corsErr){
           clearEyeFx();b.classList.remove('cam-look');
           setSt('idle','CORS Engeli','sad');
-          const msg='Tarayıcı güvenlik (CORS) engeli nedeniyle Telegram fotoğrafını indiremedim.';
+          const msg=tgProxy?'Proxy adresi üzerinden fotoğraf indirilemedi.':'CORS engeli: Fotoğraf için ayarlardan Cloudflare Proxy URL girin.';
           sub.textContent=msg;
           sendTgText(chatId,'⚠️ '+msg).catch(()=>{});
-          speak('[UZGUN] Telegram fotoğrafını tarayıcı engeli yüzünden açamadım.',true);
+          speak('[UZGUN] Telegram fotoğrafını açamadım, ayarlardan proxy adresini kontrol edin.',true);
           return;
         }
         clearEyeFx();b.classList.remove('cam-look');
@@ -665,7 +758,6 @@ async function pollTelegram(manual=false){
 }
 setInterval(()=>pollTelegram(false),6000);
 
-/* Göz Animasyonları: Bakınma, Parmağı/İmleci Takip, Eğim, Çift Tık, Okşama, Sallama, Uyku */
 const eyesEl=document.querySelector('.eyes'),wraps=document.querySelectorAll('.eye-wrap'),faceEl=$('face');
 function resetGaze(){eyesEl.style.setProperty('--gx','0px');eyesEl.style.setProperty('--gy','0px');wraps.forEach(w=>w.style.setProperty('--wink','1'));}
 function resetPtr(){eyesEl.style.setProperty('--px','0px');eyesEl.style.setProperty('--py','0px');}
@@ -677,7 +769,7 @@ function tempEmo(e,ms=1800){
 
 (function idleLife(){
   setTimeout(()=>{
-    if(state==='idle'&&emo==='normal'){
+    if(state==='idle'&&emo==='normal'&&!b.classList.contains('has-card')){
       const r=Math.random();
       if(r<.18){const w=wraps[Math.random()<.5?0:1];w.style.setProperty('--wink','.07');setTimeout(()=>w.style.setProperty('--wink','1'),180);}
       else if(r<.35)resetGaze();
@@ -690,8 +782,8 @@ function tempEmo(e,ms=1800){
 setInterval(()=>{
   if(state!=='idle'||live||mod.classList.contains('open'))return;
   const idleMs=Date.now()-lastAct;
-  if(idleMs>65000&&emo!=='sleeping')setSt('idle','Uyuyor...','sleeping');
-  else if(idleMs>45000&&emo!=='sleepy'&&emo!=='sleeping')setSt('idle','Uykulu...','sleepy');
+  if(idleMs>65000&&emo!=='sleeping'){hideInfoCard();setSt('idle','Uyuyor...','sleeping');}
+  else if(idleMs>45000&&emo!=='sleepy'&&emo!=='sleeping'){hideInfoCard();setSt('idle','Uykulu...','sleepy');}
 },5000);
 
 faceEl.addEventListener('pointerdown',e=>{
@@ -716,7 +808,7 @@ faceEl.addEventListener('pointerdown',e=>{
 });
 
 faceEl.addEventListener('pointermove',e=>{
-  if(state==='idle'||state==='listen'){
+  if((state==='idle'||state==='listen')&&!b.classList.contains('has-card')){
     const rc=faceEl.getBoundingClientRect();
     const nx=((e.clientX-(rc.left+rc.width/2))/(rc.width/2));
     const ny=((e.clientY-(rc.top+rc.height/2))/(rc.height/2));
@@ -734,7 +826,7 @@ window.addEventListener('pointerup',()=>{dragX=null;});
 
 try{
   window.addEventListener('deviceorientation',e=>{
-    if(e.gamma===null||(state!=='idle'&&state!=='listen'))return;
+    if(e.gamma===null||(state!=='idle'&&state!=='listen')||b.classList.contains('has-card'))return;
     const gx=Math.max(-1,Math.min(1,e.gamma/35))*14;
     const gy=Math.max(-1,Math.min(1,((e.beta||45)-45)/35))*8;
     eyesEl.style.setProperty('--tx',gx.toFixed(1)+'px');
@@ -752,7 +844,7 @@ try{
 function updDot(){dot.className=key?'dot on':'dot';st.textContent=key?'Hazır':'API Gerekli';}
 function setSt(s,l,e=emo){
   state=s;emo=e;
-  const keep=[b.classList.contains('rps-show')?'rps-show':'',b.classList.contains('rps-txt')?'rps-txt':'',b.classList.contains('night-mode')?'night-mode':'',b.classList.contains('weather-rain')?'weather-rain':'',b.classList.contains('cam-look')?'cam-look':''].filter(Boolean).join(' ');
+  const keep=[b.classList.contains('rps-show')?'rps-show':'',b.classList.contains('rps-txt')?'rps-txt':'',b.classList.contains('night-mode')?'night-mode':'',b.classList.contains('weather-rain')?'weather-rain':'',b.classList.contains('cam-look')?'cam-look':'',b.classList.contains('has-card')?'has-card':''].filter(Boolean).join(' ');
   b.className=`s-${s} e-${e}${keep?' '+keep:''}`;
   st.textContent=l;if(s!=='idle')resetGaze();
 }
@@ -783,14 +875,22 @@ function listen(){if(!live)return;clearInterval(dog);speechSynthesis.cancel();if
 function stopLive(){live=false;sending=false;clearTimeout(sTimer);clearInterval(dog);try{wl&&wl.release();wl=null;}catch(e){}mic.classList.remove('on');mic.textContent='🎤';speechSynthesis.cancel();try{rec&&rec.abort();}catch(e){}setSt('idle','Kapalı','normal');sub.textContent='Sohbet için mikrofona dokunun.';}
 
 function parseEmo(raw){
-  const m=raw.match(EMO_RE);
-  if(m)return{e:EMOS[m[1].toUpperCase()]||'normal',t:raw.replace(m[0],'').trim()};
-  return{e:'normal',t:raw.trim()};
+  let t=raw.trim(),e='normal',card=null;
+  const cm=t.match(/\[KART:([^\]]+)\]/i);
+  if(cm){
+    t=t.replace(cm[0],'').trim();
+    const p=cm[1].split('|').map(s=>s.trim());
+    card={ico:p[0]||'✨',title:p[1]||'Bilgi',items:(p[2]||'').split(';').map(s=>s.trim()).filter(Boolean),wiki:p[3]||''};
+  }
+  const m=t.match(EMO_RE);
+  if(m){e=EMOS[m[1].toUpperCase()]||'normal';t=t.replace(m[0],'').trim();}
+  return{e,t,card};
 }
 
 function speak(raw,force=false){
   if(!live&&!force)return;
-  const {e,t}=parseEmo(raw);
+  const {e,t,card}=parseEmo(raw);
+  if(card)showInfoCard(card.ico,card.title,card.items,card.wiki);
   lastAct=Date.now();sub.textContent=t;setSt('speak','Konuşuyor...',e);
   setTimeout(()=>{
     if(!live&&!force)return;speechSynthesis.cancel();
@@ -808,29 +908,28 @@ function speak(raw,force=false){
   },220);
 }
 
-/* Yerel Komutlar: Sayaç, Oyunlar & Telegram Mesaj/Fotoğraf Gönderme */
 function extractTgMsg(q){
   const tg=pickTargetChat(q);
-  let msg=q
-    .replace(/^.*?\btelegram(?:'dan|'a|'da|dan|a|da)?\s*/i,'')
-    .replace(/\b(?:şu\s*mesajı|şunu|notu|mesajını|mesaj|diye|olarak)\b/gi,'')
-    .replace(/\b(?:gönder|yolla|at|yaz|ilet)(?:ir\s*misin|ebilir\s*misin)?[.?!]*$/i,'')
-    .trim();
+  let msg=q.replace(/^.*?(?:^|\s)telegram(?:'?[a-zçğıöşü]+)?(?=\s|$)\s*/i,'');
+  msg=msg.replace(/(?:^|\s)(?:şu\s*mesajı|şunu|notu|mesajını|mesaj|diye|olarak)(?=\s|$)/gi,' ');
+  msg=msg.replace(/\s*(?:gönder|yolla|at|yaz|ilet)(?:ir\s*misin|ebilir\s*misin)?[.?!]*$/i,'').trim();
   if(tg.name){
-    const re=new RegExp(`^${tg.name}(?:'?[eya]|n?[ae])?\\b[,:\\s]*`,'i');
+    const re=new RegExp(`^${tg.name}(?:'?[eya]|n?[ae])?(?=\\s|$)[,:\\s]*`,'i');
     msg=msg.replace(re,'').trim();
   }
-  msg=msg.replace(/^[:,\s"“”']+|[:,\s"“”']+$/g,'').trim();
+  msg=msg.replace(/^[:,\s"“”'’]+|[:,\s"“”'’]+$/g,'').trim();
   return{chatId:tg.id,name:tg.name,msg};
 }
 
 function handleLocalCmd(q){
   const lq=q.toLowerCase();
+  if(/kutuyu\s*kapat|ekranı\s*temizle/.test(lq)){hideInfoCard();speak('[RAHATLAMIS] Tamam, kapattım.');return true;}
   if(tgWaitText){
     tgWaitText=false;
     if(/^(?:iptal|vazgeç|boşver)/.test(lq)){speak('[RAHATLAMIS] Tamam, Telegram mesajını iptal ettim.');return true;}
     const cid=tgWaitChat||pickTargetChat('').id;tgWaitChat='';
     if(!tgToken||!cid){speak('[UZGUN] Telegram Token veya Chat ID ayarlı değil.');return true;}
+    setSt('think','Telegram...','normal');
     sendTgText(cid,q).then(()=>speak('[MUTLU] Telegramdan gönderdim!')).catch(e=>speak(`[UZGUN] Gönderemedim: ${e.message}`));
     return true;
   }
@@ -842,8 +941,8 @@ function handleLocalCmd(q){
     if(sec>0){startCountdown(sec);speak(`[MUTLU] ${n} ${tm[2].startsWith('d')?'dakikalık':'saniyelik'} sayacı başlattım!`);return true;}
   }
   if(/taş\s*kağıt\s*makas/.test(lq)){rpsWait=true;speak('[OYUNCU] Hadi oynayalım! Taş, kağıt ya da makas... Seçimini söyle!');return true;}
-  if(rpsWait&&/\b(taş|kağıt|makas)\b/.test(lq)){playRPS(lq.match(/\b(taş|kağıt|makas)\b/)[1]);return true;}
-  if(/\bzar\s*(?:at|salla|oyna)|\bzar\b/.test(lq)){rollDice();return true;}
+  if(rpsWait&&/(?:^|\s)(taş|kağıt|makas)(?=\s|$)/.test(lq)){playRPS(lq.match(/(?:^|\s)(taş|kağıt|makas)(?=\s|$)/)[1]);return true;}
+  if(/(?:^|\s)zar(?:\s*(?:at|salla|oyna))?(?=\s|$)/.test(lq)){rollDice();return true;}
   if(/yazı\s*tura/.test(lq)){flipCoin();return true;}
 
   if(/telegram.*(?:mesaj|fotoğraf|yeni).*var\s*mı|telegram[ı']?\s*(?:kontrol\s*et|oku)/.test(lq)){
@@ -855,10 +954,11 @@ function handleLocalCmd(q){
     if(!tgToken||!tg.id){speak('[UZGUN] Önce ayarlardan Telegram Token ve Chat ID girin.');return true;}
     captureCam(tg.id);return true;
   }
-  if(/\btelegram/.test(lq)&&/\b(?:gönder|at|yolla|yaz|ilet)\b/.test(lq)){
+  if(/telegram/.test(lq)&&/(?:^|\s)(?:gönder|at|yolla|yaz|ilet)(?=\s|$|[.?!])/.test(lq)){
     const {chatId,name,msg}=extractTgMsg(q);
     if(!tgToken||!chatId){speak('[UZGUN] Önce ayarlardan Telegram Token ve Chat ID girin.');return true;}
     if(!msg){tgWaitText=true;tgWaitChat=chatId;speak(`[MERAKLI] Tamam${name?` ${name} kişisine`:''}, Telegramdan ne göndermemi istersin?`);return true;}
+    setSt('think','Telegram...','normal');
     sendTgText(chatId,msg).then(()=>speak(`[MUTLU] Telegramdan${name?` ${name} kişisine`:''} gönderdim: ${msg}`)).catch(e=>speak(`[UZGUN] Gönderemedim: ${e.message}`));
     return true;
   }
@@ -867,6 +967,7 @@ function handleLocalCmd(q){
 
 async function ask(q,imgB64=null,tgReplyChat=null){
   if(!imgB64&&!tgReplyChat&&handleLocalCmd(q))return;
+  hideInfoCard();
   sub.textContent=imgB64?'Fotoğrafa bakıyorum...':`"${q}"`;
   setSt('think','Düşünüyor...','normal');
   const parts=[{text:q}];
@@ -874,14 +975,11 @@ async function ask(q,imgB64=null,tgReplyChat=null){
   const apiContents=[...hist,{role:'user',parts}];
   hist.push({role:'user',parts:[{text:imgB64?'[Görsel] '+q:q}]});
   if(hist.length>10)hist.shift();
+  const sys='Sen canlı sesli sohbet eden, duygusal tepkileri güçlü ve samimi bir Türkçe masaüstü robot asistansın. Her cevabının EN BAŞINA şu 52 etiketten sadece birini koy: [MUTLU], [NESELI], [KAHKAHA], [GULUMSEME], [HEYECANLI], [HAYRAN], [GURURLU], [RAHATLAMIS], [KUTLAMA], [SEVGILI], [ASIK], [SEFKATLI], [UTANGAC], [MINNETTAR], [OYUNCU], [OPUCUK], [UZGUN], [AGLAYAN], [KIRGIN], [YALNIZ], [HAYAL_KIRIKLIGI], [ENDISELI], [KORKMUS], [PANIK], [KIZGIN], [OFKELI], [SINIRLI], [KISKANC], [INATCI], [SITEMKAR], [PATLAMAYA_HAZIR], [SASKIN], [SOK], [MERAKLI], [KAFASI_KARISIK], [SUPHECI], [ILGILENMIS], [AYDINLANMIS], [NORMAL], [DUSUNCELI], [KONSANTRE], [SIKILMIS], [UYKULU], [UYUYAN], [SARHOS], [BAYGIN], [HASTA], [GARIP], [COOL], [GIZEMLI], [ROBOTIK], [ZENGIN]. Sadece "merhaba, günaydın, nasılsın" gibi kısa selamlaşmalar hariç; kullanıcının sorduğu HER türlü soruda, bilgi, tarif, öneri, kişi, yer, nesne, bilim, tarih veya açıklama isteğinde duygu etiketinden hemen sonra MUTLAKA şu görsel kart etiketini ekle: [KART:uygun_emoji|Kısa Başlık|Özet Madde 1;Özet Madde 2;Özet Madde 3|Wikipedia_Basligi]. Wikipedia_Basligi kısmına konuyla ilgili görsel bulunabilecek en net tek veya iki kelimelik ansiklopedi başlığını yaz. Sonrasında 1-2 cümlelik akıcı ve doğal Türkçe cevap ver; markdown veya yıldız kullanma.';
   try{
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        system_instruction:{parts:[{text:'Sen canlı sesli sohbet eden, duygusal tepkileri güçlü ve samimi bir Türkçe masaüstü robot asistansın. Kullanıcının söylediklerinin ruh halini ve kendi vereceğin cevabın tonunu analiz et; konuşmanın doğal akışına göre her cevabının EN BAŞINA şu 52 etiketten sadece birini koy: [MUTLU], [NESELI], [KAHKAHA], [GULUMSEME], [HEYECANLI], [HAYRAN], [GURURLU], [RAHATLAMIS], [KUTLAMA], [SEVGILI], [ASIK], [SEFKATLI], [UTANGAC], [MINNETTAR], [OYUNCU], [OPUCUK], [UZGUN], [AGLAYAN], [KIRGIN], [YALNIZ], [HAYAL_KIRIKLIGI], [ENDISELI], [KORKMUS], [PANIK], [KIZGIN], [OFKELI], [SINIRLI], [KISKANC], [INATCI], [SITEMKAR], [PATLAMAYA_HAZIR], [SASKIN], [SOK], [MERAKLI], [KAFASI_KARISIK], [SUPHECI], [ILGILENMIS], [AYDINLANMIS], [NORMAL], [DUSUNCELI], [KONSANTRE], [SIKILMIS], [UYKULU], [UYUYAN], [SARHOS], [BAYGIN], [HASTA], [GARIP], [COOL], [GIZEMLI], [ROBOTIK], [ZENGIN]. Mümkün olduğunca [NORMAL] yerine sohbete uyan duyguyu seç. Etiketten sonra 1-2 cümlelik akıcı ve doğal bir Türkçe cevap ver; markdown veya yıldız kullanma.'}]},
-        generationConfig:{maxOutputTokens:150,temperature:.8},
-        contents:apiContents
-      })
+      body:JSON.stringify({system_instruction:{parts:[{text:sys}]},generationConfig:{maxOutputTokens:280,temperature:.8},contents:apiContents})
     });
     const d=await r.json();if(d.error)throw new Error(d.error.message);
     const ans=d.candidates?.[0]?.content?.parts?.[0]?.text||'[NORMAL] Anlayamadım, tekrar eder misin?';
@@ -903,11 +1001,11 @@ mic.onclick=()=>{
   if(!key){mod.classList.add('open');return;}
   if(live)stopLive();else{unlockAud();lockScr();live=true;mic.classList.add('on');mic.textContent='⏹';listen();}
 };
-$('openSet').onclick=()=>{keyIn.value=key;$('tgTokIn').value=tgToken;$('tgChatIn').value=tgChats;mod.classList.add('open');};
+$('openSet').onclick=()=>{keyIn.value=key;$('tgTokIn').value=tgToken;$('tgChatIn').value=tgChats;$('tgProxyIn').value=tgProxy;mod.classList.add('open');};
 $('closeSet').onclick=()=>mod.classList.remove('open');
 $('saveSet').onclick=()=>{
-  key=keyIn.value.trim();tgToken=$('tgTokIn').value.trim();tgChats=$('tgChatIn').value.trim();
-  localStorage.setItem('gemini_api_key',key);localStorage.setItem('tg_token',tgToken);localStorage.setItem('tg_chats',tgChats);
+  key=keyIn.value.trim();tgToken=$('tgTokIn').value.trim();tgChats=$('tgChatIn').value.trim();tgProxy=$('tgProxyIn').value.trim();
+  localStorage.setItem('gemini_api_key',key);localStorage.setItem('tg_token',tgToken);localStorage.setItem('tg_chats',tgChats);localStorage.setItem('tg_proxy',tgProxy);
   mod.classList.remove('open');updDot();
 };
 $('findTgBtn').onclick=async()=>{
@@ -917,9 +1015,18 @@ $('findTgBtn').onclick=async()=>{
     const d=await (await fetch(`https://api.telegram.org/bot${tok}/getUpdates?limit=5`)).json();
     if(!d.ok||!d.result?.length){alert('Mesaj bulunamadı. Telegramdan botunuza "Merhaba" yazıp tekrar deneyin.');return;}
     const m=d.result[d.result.length-1].message;
-    const cid=m?.chat?.id,nm=m?.from?.first_name||'Ben';
+    const cid=m?.chat?.id,nm=(m?.from?.first_name||'Ben').replace(/[:,\n]/g,'');
     if(cid){$('tgChatIn').value=`${nm}:${cid}`;alert(`Chat ID bulundu: ${nm}:${cid}`);}
   }catch(e){alert('Telegram bağlantı hatası: '+e.message);}
+};
+$('testTgBtn').onclick=async()=>{
+  const tok=$('tgTokIn').value.trim(),chatStr=$('tgChatIn').value.trim();
+  const {def}=parseContacts(chatStr);
+  if(!tok||!def){alert('Önce Bot Token ve Chat ID girin (veya "Chat ID Bul" butonuna basın).');return;}
+  try{
+    await sendTgText(def,'🤖 Telegram bağlantısı başarılı!',tok);
+    alert('Test mesajı Telegrama gönderildi!');
+  }catch(e){alert('Hata: '+e.message);}
 };
 $('testBtn').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Merhaba, ses testi başarılı.');u.lang='tr-TR';speechSynthesis.speak(u);};
 speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
